@@ -1,0 +1,359 @@
+/* Minecraft/Pixel Theme for Deep Learning Lab */
+
+/* Import Pixel Font */
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+:root {
+  /* Minecraft Color Palette */
+  --grass-green: #7cbd56;
+  --dirt-brown: #8b6f47;
+  --stone-gray: #7a7a7a;
+  --diamond-cyan: #5decf5;
+  --redstone-red: #ff0000;
+  --gold-yellow: #fcee4b;
+  --lapis-blue: #4a80ff;
+  --emerald-green: #17dd62;
+  --obsidian-black: #0f0f23;
+  --snow-white: #f0f0f0;
+  
+  /* Theme Colors */
+  --primary: var(--diamond-cyan);
+  --secondary: var(--gold-yellow);
+  --accent: var(--emerald-green);
+  --danger: var(--redstone-red);
+  --bg-dark: #1a1a2e;
+  --bg-darker: #0f0f1e;
+  --card-bg: #252540;
+  --border: #3a3a5a;
+  
+  /* Pixel sizes */
+  --pixel: 4px;
+  --block-size: 64px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  image-rendering: pixelated;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+}
+
+body {
+  font-family: 'Press Start 2P', cursive;
+  background: var(--bg-darker);
+  color: var(--snow-white);
+  overflow-x: hidden;
+  line-height: 1.8;
+}
+
+/* Pixelated Background Pattern */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: 
+    repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(122, 122, 122, 0.03) 2px, rgba(122, 122, 122, 0.03) 4px),
+    repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(122, 122, 122, 0.03) 2px, rgba(122, 122, 122, 0.03) 4px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Pixel Border Mixin */
+.pixel-border {
+  border: 4px solid;
+  border-image: repeating-linear-gradient(
+    45deg,
+    var(--border) 0,
+    var(--border) 4px,
+    transparent 4px,
+    transparent 8px
+  ) 4;
+  box-shadow: 
+    0 0 0 2px var(--bg-dark),
+    4px 4px 0 0 rgba(0, 0, 0, 0.5),
+    inset 2px 2px 0 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Minecraft Button Style */
+.mc-button {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 12px;
+  padding: 16px 32px;
+  background: linear-gradient(180deg, #5a5a5a 0%, #3a3a3a 100%);
+  border: none;
+  color: white;
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  position: relative;
+  transition: all 0.1s;
+  box-shadow: 
+    inset -4px -4px 0 0 rgba(0, 0, 0, 0.5),
+    inset 4px 4px 0 0 rgba(255, 255, 255, 0.2);
+}
+
+.mc-button:hover {
+  background: linear-gradient(180deg, #6a6a6a 0%, #4a4a4a 100%);
+  transform: translateY(-2px);
+}
+
+.mc-button:active {
+  transform: translateY(2px);
+  box-shadow: 
+    inset 4px 4px 0 0 rgba(0, 0, 0, 0.5),
+    inset -4px -4px 0 0 rgba(255, 255, 255, 0.2);
+}
+
+.mc-button.primary {
+  background: linear-gradient(180deg, var(--diamond-cyan) 0%, #3a9aa3 100%);
+}
+
+.mc-button.secondary {
+  background: linear-gradient(180deg, #3a3a5a 0%, #252540 100%);
+  border: 2px solid var(--border);
+  color: var(--snow-white);
+  font-size: 9px;
+  padding: 10px 14px;
+}
+
+.mc-button.secondary:hover {
+  background: linear-gradient(180deg, var(--diamond-cyan) 0%, #3a9aa3 100%);
+  color: var(--obsidian-black);
+}
+
+.mc-button.success {
+  background: linear-gradient(180deg, var(--emerald-green) 0%, #0fa042 100%);
+}
+
+.mc-button.danger {
+  background: linear-gradient(180deg, var(--redstone-red) 0%, #cc0000 100%);
+}
+
+/* Minecraft Card/Panel */
+.mc-panel {
+  background: var(--card-bg);
+  border: 4px solid var(--border);
+  box-shadow: 
+    8px 8px 0 0 rgba(0, 0, 0, 0.3),
+    inset 2px 2px 0 0 rgba(255, 255, 255, 0.1),
+    inset -2px -2px 0 0 rgba(0, 0, 0, 0.3);
+  padding: 24px;
+  position: relative;
+}
+
+.mc-panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--primary) 0,
+    var(--primary) 8px,
+    transparent 8px,
+    transparent 16px
+  );
+}
+
+/* Pixel Text Styles */
+.pixel-text {
+  font-family: 'Press Start 2P', cursive;
+  text-shadow: 
+    2px 2px 0 rgba(0, 0, 0, 0.5),
+    4px 4px 0 rgba(0, 0, 0, 0.2);
+}
+
+.pixel-text-glow {
+  animation: pixelGlow 2s ease-in-out infinite;
+}
+
+@keyframes pixelGlow {
+  0%, 100% {
+    text-shadow: 
+      2px 2px 0 rgba(0, 0, 0, 0.5),
+      0 0 10px var(--primary),
+      0 0 20px var(--primary);
+  }
+  50% {
+    text-shadow: 
+      2px 2px 0 rgba(0, 0, 0, 0.5),
+      0 0 20px var(--primary),
+      0 0 40px var(--primary),
+      0 0 60px var(--primary);
+  }
+}
+
+/* Minecraft Block Animation */
+@keyframes blockFloat {
+  0%, 100% {
+    transform: translateY(0) rotateY(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotateY(180deg);
+  }
+}
+
+.block-float {
+  animation: blockFloat 3s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+
+/* Pixelated Progress Bar */
+.pixel-progress {
+  width: 100%;
+  height: 32px;
+  background: var(--bg-dark);
+  border: 4px solid var(--border);
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 4px 4px 0 0 rgba(0, 0, 0, 0.5);
+}
+
+.pixel-progress-fill {
+  height: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--emerald-green) 0,
+    var(--emerald-green) 8px,
+    #0fa042 8px,
+    #0fa042 16px
+  );
+  transition: width 0.3s ease;
+  position: relative;
+  box-shadow: inset -2px -2px 0 0 rgba(0, 0, 0, 0.3);
+}
+
+.pixel-progress-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Minecraft Inventory Slot */
+.mc-slot {
+  width: 64px;
+  height: 64px;
+  background: #8b8b8b;
+  border: 2px solid;
+  border-color: #373737 #fff #fff #373737;
+  box-shadow: inset 2px 2px 0 0 rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: pointer;
+  transition: all 0.1s;
+}
+
+.mc-slot:hover {
+  background: #9b9b9b;
+  border-color: #474747 #fff #fff #474747;
+}
+
+.mc-slot:active {
+  border-color: #fff #373737 #373737 #fff;
+  box-shadow: inset -2px -2px 0 0 rgba(0, 0, 0, 0.5);
+}
+
+/* Pixel Input Field */
+.pixel-input {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 12px;
+  padding: 16px;
+  background: var(--bg-dark);
+  border: 4px solid var(--border);
+  color: var(--snow-white);
+  width: 100%;
+  box-shadow: inset 4px 4px 0 0 rgba(0, 0, 0, 0.5);
+  transition: all 0.2s;
+}
+
+.pixel-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 
+    inset 4px 4px 0 0 rgba(0, 0, 0, 0.5),
+    0 0 0 4px rgba(93, 236, 245, 0.3);
+}
+
+.pixel-input::placeholder {
+  color: rgba(240, 240, 240, 0.3);
+}
+
+/* Minecraft Health Bar Style */
+.health-bar {
+  display: flex;
+  gap: 4px;
+}
+
+.health-heart {
+  width: 16px;
+  height: 16px;
+  background: var(--redstone-red);
+  clip-path: polygon(
+    50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%
+  );
+  animation: heartbeat 1s ease-in-out infinite;
+}
+
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+/* Responsive Text Sizes */
+.text-xs { font-size: 8px; }
+.text-sm { font-size: 10px; }
+.text-base { font-size: 12px; }
+.text-lg { font-size: 14px; }
+.text-xl { font-size: 16px; }
+.text-2xl { font-size: 20px; }
+.text-3xl { font-size: 24px; }
+
+/* Utility Classes */
+.pixel-shadow {
+  box-shadow: 8px 8px 0 0 rgba(0, 0, 0, 0.3);
+}
+
+.pixel-shadow-lg {
+  box-shadow: 12px 12px 0 0 rgba(0, 0, 0, 0.4);
+}
+
+.pixel-inset {
+  box-shadow: inset 4px 4px 0 0 rgba(0, 0, 0, 0.5);
+}
+
+/* Scrollbar Minecraft Style */
+::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-dark);
+  border: 2px solid var(--border);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--stone-gray);
+  border: 2px solid;
+  border-color: #9a9a9a #5a5a5a #5a5a5a #9a9a9a;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #8a8a8a;
+}
+
+::-webkit-scrollbar-corner {
+  background: var(--bg-dark);
+}

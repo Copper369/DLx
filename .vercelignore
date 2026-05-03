@@ -1,0 +1,26 @@
+# Exclude large ML model files - not needed for Vercel deployment
+**/*.h5
+**/*.keras
+**/*.pkl
+**/*.pickle
+**/bert_resume_classifier/
+**/bert_resume_tokenizer/
+**/flickr8k_data/
+**/__pycache__/
+**/*.pyc
+**/static/uploads/
+*.ipynb
+
+# Exclude individual experiment apps (portal handles everything)
+EXP 2 MNIST/
+EXP 3 Cat Dog CNN/
+EXP 4&5 emotion_detection_project/
+EXP 6 Sentiment Analysis - Copy/
+EXP 7 Image captioning/
+EXP 8 POS/
+EXP 9 lstm/
+EXP 10 SMS/
+EXP 11 Resume Analyzer/
+EXP12/
+EXP11/bert_resume_classifier/
+EXP11/bert_resume_tokenizer/

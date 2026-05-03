@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POS Tagger</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 30px 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.25);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+        .header { text-align: center; margin-bottom: 30px; }
+        .header h1 { font-size: 28px; color: #222; margin-bottom: 8px; }
+        .header p { color: #666; font-size: 14px; }
+        .badge {
+            display: inline-block;
+            background: #11998e;
+            color: white;
+            font-size: 11px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            margin-top: 6px;
+        }
+        .input-group { margin-bottom: 16px; }
+        label { display: block; font-weight: 600; color: #333; margin-bottom: 8px; font-size: 14px; }
+        textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 90px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        textarea:focus { border-color: #11998e; }
+        .examples { margin-bottom: 16px; }
+        .examples p { font-size: 13px; color: #666; margin-bottom: 8px; }
+        .ex-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+        .ex-btn {
+            padding: 5px 12px;
+            border: 1px solid #ccc;
+            border-radius: 20px;
+            background: #f5f5f5;
+            font-size: 12px;
+            cursor: pointer;
+            color: #555;
+            transition: all 0.2s;
+        }
+        .ex-btn:hover { background: #11998e; color: white; border-color: #11998e; }
+        .btn-tag {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-tag:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(17,153,142,0.4); }
+        .btn-tag:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .loading { display: none; text-align: center; padding: 20px; }
+        .loading.show { display: block; }
+        .spinner {
+            width: 40px; height: 40px;
+            border: 4px solid #f0f0f0;
+            border-top: 4px solid #11998e;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 10px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .result { display: none; margin-top: 28px; }
+        .result.show { display: block; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .result-header span { font-weight: 600; color: #333; font-size: 15px; }
+        .token-count {
+            background: #11998e;
+            color: white;
+            font-size: 12px;
+            padding: 3px 10px;
+            border-radius: 20px;
+        }
+        .tokens-wrap { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+        .token-card {
+            border-radius: 10px;
+            padding: 10px 14px;
+            text-align: center;
+            min-width: 80px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: transform 0.2s;
+        }
+        .token-card:hover { transform: translateY(-3px); }
+        .token-word { font-size: 15px; font-weight: 700; color: #222; margin-bottom: 4px; }
+        .token-tag {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 12px;
+            display: inline-block;
+            margin-bottom: 4px;
+        }
+        .token-conf { font-size: 10px; color: #888; }
+        /* tag color groups */
+        .tag-noun    { background: #e8f4fd; } .tag-noun .token-tag    { background: #3498db; color: white; }
+        .tag-verb    { background: #fef9e7; } .tag-verb .token-tag    { background: #f39c12; color: white; }
+        .tag-adj     { background: #eafaf1; } .tag-adj .token-tag     { background: #27ae60; color: white; }
+        .tag-adv     { background: #f5eef8; } .tag-adv .token-tag     { background: #8e44ad; color: white; }
+        .tag-prep    { background: #fdebd0; } .tag-prep .token-tag    { background: #e67e22; color: white; }
+        .tag-det     { background: #fdedec; } .tag-det .token-tag     { background: #e74c3c; color: white; }
+        .tag-pron    { background: #eaf2ff; } .tag-pron .token-tag    { background: #2980b9; color: white; }
+        .tag-other   { background: #f2f3f4; } .tag-other .token-tag   { background: #7f8c8d; color: white; }
+        .legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .legend-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: #555; }
+        .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+        .error-box {
+            background: #fee;
+            border-left: 4px solid #c33;
+            color: #933;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-top: 16px;
+            display: none;
+        }
+        .error-box.show { display: block; }
+        .tooltip {
+            position: relative;
+            cursor: default;
+        }
+        .tooltip:hover::after {
+            content: attr(data-tip);
+            position: absolute;
+            bottom: 110%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            font-size: 11px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            white-space: nowrap;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>POS Tagger</h1>
+        <p>Synchronous Many-to-Many Bidirectional LSTM — tags every word in a sentence</p>
+        <span class="badge">EXP 8 — Bi-LSTM RNN</span>
+    </div>
+
+    <div class="examples">
+        <p>Try an example sentence:</p>
+        <div class="ex-btns">
+            <button class="ex-btn" onclick="setEx(0)">Simple sentence</button>
+            <button class="ex-btn" onclick="setEx(1)">Complex sentence</button>
+            <button class="ex-btn" onclick="setEx(2)">Question</button>
+            <button class="ex-btn" onclick="setEx(3)">News headline</button>
+        </div>
+    </div>
+
+    <div class="input-group">
+        <label for="sentInput">Enter a sentence</label>
+        <textarea id="sentInput" placeholder="Type a sentence here..."></textarea>
+    </div>
+
+    <button class="btn-tag" id="tagBtn" onclick="tagSentence()">Tag Parts of Speech</button>
+
+    <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p style="color:#666;font-size:14px;">Running RNN inference...</p>
+    </div>
+
+    <div class="error-box" id="errorBox"></div>
+
+    <div class="result" id="result">
+        <div class="result-header">
+            <span>Tagged Output</span>
+            <span class="token-count" id="tokenCount"></span>
+        </div>
+        <div class="tokens-wrap" id="tokensWrap"></div>
+        <div class="legend">
+            <div class="legend-item"><div class="legend-dot" style="background:#3498db"></div>Noun</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#f39c12"></div>Verb</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#27ae60"></div>Adjective</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#8e44ad"></div>Adverb</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#e67e22"></div>Preposition</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#e74c3c"></div>Determiner</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#2980b9"></div>Pronoun</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#7f8c8d"></div>Other</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const exampleSentences = [
+        "The quick brown fox jumps over the lazy dog",
+        "She has been working on the project since last Monday",
+        "Where did you go yesterday evening",
+        "Scientists discover new species in the Amazon rainforest"
+    ];
+
+    function setEx(i) {
+        document.getElementById('sentInput').value = exampleSentences[i];
+        document.getElementById('result').classList.remove('show');
+        document.getElementById('errorBox').classList.remove('show');
+    }
+
+    function getTagClass(tag) {
+        if (['NN','NNS','NNP','NNPS'].includes(tag)) return 'tag-noun';
+        if (tag.startsWith('VB')) return 'tag-verb';
+        if (tag.startsWith('JJ')) return 'tag-adj';
+        if (tag.startsWith('RB')) return 'tag-adv';
+        if (tag === 'IN') return 'tag-prep';
+        if (tag === 'DT' || tag === 'PDT') return 'tag-det';
+        if (tag.startsWith('PRP') || tag.startsWith('WP')) return 'tag-pron';
+        return 'tag-other';
+    }
+
+    async function tagSentence() {
+        const sentence = document.getElementById('sentInput').value.trim();
+        if (!sentence) { showError('Please enter a sentence.'); return; }
+
+        document.getElementById('result').classList.remove('show');
+        document.getElementById('errorBox').classList.remove('show');
+        document.getElementById('loading').classList.add('show');
+        document.getElementById('tagBtn').disabled = true;
+
+        try {
+            const res = await fetch('/tag', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ sentence })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Tagging failed');
+            renderTokens(data.tokens, data.count);
+        } catch(e) {
+            showError(e.message);
+        } finally {
+            document.getElementById('loading').classList.remove('show');
+            document.getElementById('tagBtn').disabled = false;
+        }
+    }
+
+    function renderTokens(tokens, count) {
+        document.getElementById('tokenCount').textContent = count + ' tokens';
+        const wrap = document.getElementById('tokensWrap');
+        wrap.innerHTML = '';
+        tokens.forEach(t => {
+            const cls = getTagClass(t.tag);
+            const card = document.createElement('div');
+            card.className = 'token-card ' + cls + ' tooltip';
+            card.setAttribute('data-tip', t.description);
+            card.innerHTML = `
+                <div class="token-word">${t.word}</div>
+                <div class="token-tag">${t.tag}</div>
+                <div class="token-conf">${t.confidence}%</div>
+            `;
+            wrap.appendChild(card);
+        });
+        document.getElementById('result').classList.add('show');
+    }
+
+    function showError(msg) {
+        const eb = document.getElementById('errorBox');
+        eb.textContent = 'Error: ' + msg;
+        eb.classList.add('show');
+    }
+</script>
+</body>
+</html>

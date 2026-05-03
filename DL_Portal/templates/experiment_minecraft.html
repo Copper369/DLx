@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Experiment {{ exp_num }} - DL Lab</title>
+<link rel="stylesheet" href="/static/css/minecraft-theme.css">
+<link rel="stylesheet" href="/static/css/cube-loader.css">
+<style>
+/* Experiment Page Specific Styles */
+body {
+  padding-top: 80px;
+  min-height: 100vh;
+}
+
+/* Navigation */
+nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background: var(--card-bg);
+  border-bottom: 4px solid var(--border);
+  padding: 16px 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 4px 0 0 rgba(0, 0, 0, 0.5);
+}
+
+.logo {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 14px;
+  color: var(--diamond-cyan);
+  text-decoration: none;
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+.back-btn {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 10px;
+  padding: 8px 16px;
+  background: var(--bg-dark);
+  border: 2px solid var(--border);
+  color: var(--snow-white);
+  text-decoration: none;
+  transition: all 0.2s;
+}
+
+.back-btn:hover {
+  background: var(--primary);
+  color: var(--obsidian-black);
+  transform: translateY(-2px);
+}
+
+/* Container */
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+/* Header */
+.exp-header {
+  text-align: center;
+  margin-bottom: 60px;
+}
+
+.exp-badge {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 10px;
+  padding: 8px 16px;
+  background: var(--card-bg);
+  border: 4px solid var(--primary);
+  color: var(--primary);
+  display: inline-block;
+  margin-bottom: 24px;
+  box-shadow: 4px 4px 0 0 rgba(0, 0, 0, 0.5);
+}
+
+.exp-header h1 {
+  font-family: 'Press Start 2P', cursive;
+  font-size: clamp(16px, 4vw, 32px);
+  line-height: 1.8;
+  margin-bottom: 16px;
+  color: var(--snow-white);
+  text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
+}
+
+.exp-header p {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 10px;
+  color: #888;
+  line-height: 2;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+/* Workspace Grid */
+.workspace {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  margin-bottom: 40px;
+  align-items: start;
+}
+
+@media (max-width: 1024px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Panel */
+.panel {
+  background: var(--card-bg);
+  border: 4px solid var(--border);
+  padding: 32px;
+  box-shadow: 8px 8px 0 0 rgba(0, 0, 0, 0.3);
+  position: relative;
+  min-height: 400px;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--primary);
+}
+
+.panel > *:last-child {
+  margin-top: auto;
+}
+
+.panel-title {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 14px;
+  margin-bottom: 24px;
+  color: var(--primary);
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+/* File Upload */
+.file-upload-area {
+  border: 4px dashed var(--border);
+  padding: 40px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: var(--bg-dark);
+  margin-bottom: 16px;
+}
+
+.file-upload-area:hover {
+  border-color: var(--primary);
+  background: rgba(93, 236, 245, 0.05);
+}
+
+.file-upload-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.file-upload-text {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 10px;
+  color: #888;
+  line-height: 2;
+}
+
+.preview-img {
+  max-width: 100%;
+  margin-top: 16px;
+  border: 4px solid var(--border);
+  display: none;
+  box-shadow: 4px 4px 0 0 rgba(0, 0, 0, 0.5);
+}
+
+/* Text Input */
+textarea.pixel-input {
+  min-height: 150px;
+  resize: vertical;
+  margin-bottom: 16px;
+}
+
+/* Results */
+.result-box {
+  background: var(--bg-dark);
+  border: 4px solid var(--border);
+  padding: 24px;
+  margin-top: 24px;
+  display: none;
+  box-shadow: inset 4px 4px 0 0 rgba(0, 0, 0, 0.5);
+}
+
+.result-box.show {
+  display: block;
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.result-label {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 10px;
+  color: #888;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+
+.result-value {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 24px;
+  color: var(--gold-yellow);
+  margin-bottom: 16px;
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+/* Info Grid */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  margin-top: 40px;
+}
+
+.info-card {
+  background: var(--card-bg);
+  border: 4px solid var(--border);
+  padding: 24px;
+  box-shadow: 8px 8px 0 0 rgba(0, 0, 0, 0.3);
+  transition: all 0.2s;
+}
+
+.info-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 12px 12px 0 0 rgba(0, 0, 0, 0.4);
+}
+
+.info-card h3 {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 12px;
+  color: var(--primary);
+  margin-bottom: 12px;
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+.info-card p {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 9px;
+  color: #888;
+  line-height: 1.8;
+}
+
+/* Tokens Display (for POS) */
+.tokens-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.token-box {
+  background: var(--bg-dark);
+  border: 2px solid var(--border);
+  padding: 12px;
+  transition: all 0.2s;
+}
+
+.token-box:hover {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+}
+
+.token-word {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 12px;
+  color: var(--snow-white);
+  margin-bottom: 8px;
+}
+
+.token-tag {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 9px;
+  color: var(--primary);
+  margin-bottom: 4px;
+}
+
+.token-desc {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 8px;
+  color: #666;
+}
+
+/* Predictions List (for LSTM) */
+.predictions-list {
+  margin-top: 16px;
+}
+
+.prediction-item {
+  background: var(--bg-dark);
+  border-left: 4px solid var(--primary);
+  padding: 12px 16px;
+  margin-bottom: 8px;
+  font-family: 'Press Start 2P', cursive;
+  font-size: 10px;
+}
+
+/* Number Input */
+input[type="number"].pixel-input {
+  width: 120px;
+}
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav>
+  <a href="/" class="logo">
+    <svg width="20" height="20" style="vertical-align: middle; margin-right: 8px;">
+      <use href="/static/icons/icons.svg#icon-lightning"></use>
+    </svg>
+    DL LAB
+  </a>
+  <a href="/" class="back-btn">← BACK</a>
+</nav>
+
+<!-- Container -->
+<div class="container">
+  <!-- Header -->
+  <div class="exp-header">
+    <div class="exp-badge" id="expBadge">LOADING...</div>
+    <h1 id="expTitle">LOADING EXPERIMENT...</h1>
+    <p id="expDesc"></p>
+  </div>
+
+  <!-- Workspace -->
+  <div class="workspace" id="workspace"></div>
+
+  <!-- Info Grid -->
+  <div class="info-grid" id="infoGrid"></div>
+</div>
+
+<script src="/static/js/cube-loader.js"></script>
+<script>
+const EXP_NUM = {{ exp_num }};
+
+// Wait for cube loader to be ready
+function waitForLoader(callback) {
+  if (typeof showLoader !== 'undefined') {
+    callback();
+  } else {
+    setTimeout(() => waitForLoader(callback), 100);
+  }
+}
+
+// Experiment configurations
+const EXPERIMENTS = {
+  2: {
+    title: 'MNIST DIGIT CLASSIFIER',
+    desc: 'UPLOAD OR DRAW A HANDWRITTEN DIGIT (0-9) AND WATCH THE ANN CLASSIFY IT IN REAL-TIME',
+    badge: 'EXP 2 • ANN',
+    type: 'image',
+    endpoint: '/api/mnist',
+    info: [
+      {title:'ARCHITECTURE',text:'3-LAYER ANN WITH 784 INPUT NEURONS (28×28 PIXELS), 2 HIDDEN LAYERS, AND 10 OUTPUT NEURONS'},
+      {title:'DATASET',text:'60,000 TRAINING IMAGES FROM MNIST HANDWRITTEN DIGIT DATABASE'},
+      {title:'ACCURACY',text:'~98% TEST ACCURACY ON UNSEEN DIGIT IMAGES'}
+    ]
+  },
+  3: {
+    title: 'CAT VS DOG CNN',
+    desc: 'UPLOAD AN IMAGE AND LET THE CNN POWERED BY MOBILENET DECIDE: CAT OR DOG?',
+    badge: 'EXP 3 • CNN',
+    type: 'image',
+    endpoint: '/api/catdog',
+    info: [
+      {title:'ARCHITECTURE',text:'MOBILENET CNN WITH TRANSFER LEARNING — PRE-TRAINED ON IMAGENET'},
+      {title:'DATASET',text:'25,000 LABELED CAT AND DOG IMAGES FROM KAGGLE'},
+      {title:'PERFORMANCE',text:'~95% ACCURACY WITH EFFICIENT MOBILE-OPTIMIZED ARCHITECTURE'}
+    ]
+  },
+  45: {
+    title: 'EMOTION DETECTION',
+    desc: 'UPLOAD A FACE IMAGE AND DETECT THE EMOTION: ANGRY, DISGUST, FEAR, HAPPY, SAD, SURPRISE, OR NEUTRAL',
+    badge: 'EXP 4 & 5 • CNN',
+    type: 'image',
+    endpoint: '/api/emotion',
+    info: [
+      {title:'ARCHITECTURE',text:'CNN TRAINED ON GRAYSCALE 48×48 FACE IMAGES WITH MULTIPLE CONVOLUTIONAL LAYERS'},
+      {title:'EMOTIONS',text:'7 CLASSES: ANGRY, DISGUST, FEAR, HAPPY, SAD, SURPRISE, NEUTRAL'},
+      {title:'DATASET',text:'FER-2013 FACIAL EXPRESSION RECOGNITION DATASET'}
+    ]
+  },
+  6: {
+    title: 'SENTIMENT ANALYSIS RNN',
+    desc: 'TYPE ANY MOVIE REVIEW OR TEXT AND THE RNN WILL CLASSIFY IT AS POSITIVE OR NEGATIVE',
+    badge: 'EXP 6 • RNN',
+    type: 'text',
+    endpoint: '/api/sentiment',
+    info: [
+      {title:'ARCHITECTURE',text:'BIDIRECTIONAL RNN WITH EMBEDDING LAYER, TRAINED ON SEQUENTIAL WORD PATTERNS'},
+      {title:'DATASET',text:'50,000 IMDB MOVIE REVIEWS (25K POSITIVE, 25K NEGATIVE)'},
+      {title:'ACCURACY',text:'~88% ACCURACY ON SENTIMENT CLASSIFICATION'}
+    ]
+  },
+  7: {
+    title: 'IMAGE CAPTIONING',
+    desc: 'UPLOAD ANY IMAGE AND WATCH THE ENCODER-DECODER GENERATE A NATURAL LANGUAGE CAPTION',
+    badge: 'EXP 7 • VGG16 + LSTM',
+    type: 'image',
+    endpoint: '/api/caption',
+    info: [
+      {title:'ARCHITECTURE',text:'ENCODER-DECODER: VGG16 EXTRACTS IMAGE FEATURES, LSTM DECODER GENERATES CAPTION'},
+      {title:'DATASET',text:'FLICKR8K DATASET WITH 8,000 IMAGES AND 5 CAPTIONS EACH'},
+      {title:'APPROACH',text:'ONE-TO-MANY RNN: SINGLE IMAGE INPUT → SEQUENCE OF WORDS OUTPUT'}
+    ]
+  },
+  8: {
+    title: 'POS TAGGING',
+    desc: 'ENTER A SENTENCE AND WATCH THE BI-LSTM TAG EACH WORD WITH ITS PART-OF-SPEECH',
+    badge: 'EXP 8 • BI-LSTM',
+    type: 'text',
+    endpoint: '/api/pos',
+    info: [
+      {title:'ARCHITECTURE',text:'BIDIRECTIONAL LSTM — PROCESSES SENTENCE FORWARD AND BACKWARD FOR CONTEXT'},
+      {title:'TAGS',text:'36 POS TAGS INCLUDING NOUNS, VERBS, ADJECTIVES, PREPOSITIONS, ETC.'},
+      {title:'APPROACH',text:'MANY-TO-MANY SYNCHRONOUS: EACH INPUT WORD → ONE OUTPUT TAG'}
+    ]
+  },
+  9: {
+    title: 'LSTM NEXT WORD PREDICTION',
+    desc: 'TYPE A SEED PHRASE AND LET THE LSTM LANGUAGE MODEL PREDICT THE NEXT N WORDS',
+    badge: 'EXP 9 • LSTM',
+    type: 'text',
+    endpoint: '/api/lstm',
+    info: [
+      {title:'ARCHITECTURE',text:'LSTM LANGUAGE MODEL TRAINED ON TEXT SEQUENCES TO PREDICT NEXT WORD'},
+      {title:'TRAINING',text:'LEARNS PATTERNS FROM LARGE TEXT CORPUS, CAPTURES GRAMMAR AND CONTEXT'},
+      {title:'USE CASE',text:'TEXT COMPLETION, AUTOCOMPLETE, CREATIVE WRITING ASSISTANCE'}
+    ]
+  },
+  10: {
+    title: 'GRU SMS SPAM DETECTOR',
+    desc: 'ENTER AN SMS MESSAGE AND THE GRU WILL CLASSIFY IT AS SPAM OR HAM (LEGITIMATE)',
+    badge: 'EXP 10 • GRU',
+    type: 'text',
+    endpoint: '/api/sms',
+    info: [
+      {title:'ARCHITECTURE',text:'GRU (GATED RECURRENT UNIT) — EFFICIENT RNN VARIANT WITH FEWER PARAMETERS'},
+      {title:'DATASET',text:'SMS SPAM COLLECTION DATASET WITH 5,574 MESSAGES'},
+      {title:'PERFORMANCE',text:'~97% ACCURACY DETECTING SPAM WITH FAST INFERENCE'}
+    ]
+  },
+  11: {
+    title: 'AI RESUME ANALYZER',
+    desc: 'UPLOAD YOUR RESUME (PDF/DOCX) OR PASTE TEXT TO GET AI-POWERED JOB CATEGORY PREDICTION, SKILLS ANALYSIS, AND CAREER RECOMMENDATIONS',
+    badge: 'EXP 11 • BERT',
+    type: 'resume',
+    endpoint: '/api/resume',
+    info: [
+      {title:'ARCHITECTURE',text:'FINE-TUNED BERT TRANSFORMER MODEL FOR SEQUENCE CLASSIFICATION WITH 10 JOB CATEGORIES'},
+      {title:'CATEGORIES',text:'DATA SCIENTIST, WEB DEV, ANDROID DEV, HR, DEVOPS, UI/UX, JAVA DEV, PYTHON DEV, BUSINESS ANALYST, NETWORK ENGINEER'},
+      {title:'FEATURES',text:'JOB PREDICTION, SKILLS EXTRACTION, RESUME SCORE, ATS COMPATIBILITY, MISSING SKILLS ANALYSIS'}
+    ]
+  },
+  12: {
+    title: 'ENGLISH → HINDI TRANSLATOR',
+    desc: 'TYPE AN ENGLISH SENTENCE AND WATCH THE SEQ2SEQ LSTM TRANSLATE IT INTO HINDI IN REAL-TIME',
+    badge: 'EXP 12 • SEQ2SEQ',
+    type: 'translate',
+    endpoint: '/api/translate',
+    info: [
+      {title:'ARCHITECTURE',text:'ENCODER-DECODER SEQ2SEQ LSTM — ENCODER READS ENGLISH, DECODER GENERATES HINDI WORD BY WORD'},
+      {title:'APPROACH',text:'MANY-TO-MANY ASYNC: FULL ENGLISH SENTENCE IN → FULL HINDI SENTENCE OUT'},
+      {title:'TRAINING',text:'TRAINED ON 98 ENGLISH-HINDI SENTENCE PAIRS COVERING COMMON PHRASES AND VOCABULARY'}
+    ]
+  }
+};
+
+const exp = EXPERIMENTS[EXP_NUM];
+if(!exp){ 
+  document.body.innerHTML='<div style="text-align:center;margin-top:200px;font-family:\'Press Start 2P\';font-size:16px;">EXPERIMENT NOT FOUND</div>'; 
+}
+
+// Render UI
+document.getElementById('expBadge').textContent = exp.badge;
+document.getElementById('expTitle').textContent = exp.title;
+document.getElementById('expDesc').textContent = exp.desc;
+
+const workspace = document.getElementById('workspace');
+const infoGrid = document.getElementById('infoGrid');
+
+// Info cards
+exp.info.forEach(i => {
+  const card = document.createElement('div');
+  card.className = 'info-card';
+  card.innerHTML = `<h3>${i.title}</h3><p>${i.text}</p>`;
+  infoGrid.appendChild(card);
+});
+
+// Build workspace based on type
+if(exp.type === 'image'){
+  workspace.innerHTML = `
+    <div class="panel">
+      <div class="panel-title">
+        <svg width="16" height="16" style="vertical-align: middle; margin-right: 8px;">
+          <use href="/static/icons/icons.svg#icon-upload"></use>
+        </svg>
+        UPLOAD IMAGE
+      </div>
+      <label class="file-upload-area" for="fileInput">
+        <div class="file-upload-icon">
+          <svg width="48" height="48">
+            <use href="/static/icons/icons.svg#icon-image"></use>
+          </svg>
+        </div>
+        <div class="file-upload-text">CLICK TO UPLOAD<br>OR DRAG & DROP</div>
+      </label>
+      <input type="file" id="fileInput" accept="image/*" style="display:none;">
+      <img id="preview" class="preview-img">
+      <button class="mc-button primary" id="submitBtn" disabled style="width:100%;margin-top:16px;">ANALYZE IMAGE</button>
+    </div>
+    <div class="panel">
+      <div class="panel-title">
+        <svg width="20" height="20" style="vertical-align: middle; margin-right: 8px;">
+          <use href="/static/icons/icons.svg#icon-chart"></use>
+        </svg>
+        RESULTS
+      </div>
+      <p style="font-family:'Press Start 2P';font-size:10px;color:#888;line-height:2;">RESULTS WILL APPEAR HERE AFTER ANALYSIS</p>
+      <div class="result-box" id="resultBox"></div>
+    </div>`;
+
+  const fileInput = document.getElementById('fileInput');
+  const preview = document.getElementById('preview');
+  const submitBtn = document.getElementById('submitBtn');
+
+  fileInput.addEventListener('change', e => {
+    const file = e.target.files[0];
+    if(file){
+      preview.src = URL.createObjectURL(file);
+      preview.style.display = 'block';
+      submitBtn.disabled = false;
+    }
+  });
+
+  submitBtn.addEventListener('click', async () => {
+    const file = fileInput.files[0];
+    if(!file) return;
+    
+    waitForLoader(() => {
+      showLoader('LOADING MODEL...', 'FIRST REQUEST MAY TAKE 5-10 SECONDS');
+    });
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'PROCESSING...';
+
+    const formData = new FormData();
+    formData.append(EXP_NUM === 7 ? 'image' : 'file', file);
+
+    try{
+      const res = await fetch(exp.endpoint, {method:'POST', body:formData});
+      const data = await res.json();
+      if (typeof hideLoader !== 'undefined') hideLoader();
+      if(res.status === 503){
+        document.getElementById('resultBox').innerHTML = `<div style="font-family:'Press Start 2P';font-size:10px;color:#fcee4b;line-height:2;">⚠ ${data.error}<br><br><span style="color:#666;font-size:8px;">RUN LOCALLY FOR FULL INFERENCE</span></div>`;
+        document.getElementById('resultBox').classList.add('show');
+        return;
+      }
+      displayResult(data);
+    }catch(err){
+      if (typeof hideLoader !== 'undefined') hideLoader();
+      alert('ERROR: ' + err.message);
+    }finally{
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'ANALYZE IMAGE';
+    }
+  });
+
+} else if(exp.type === 'text'){
+  const placeholder = EXP_NUM === 6 ? 'THIS MOVIE WAS ABSOLUTELY FANTASTIC!' :
+                      EXP_NUM === 8 ? 'THE QUICK BROWN FOX JUMPS' :
+                      EXP_NUM === 9 ? 'ONCE UPON A TIME' :
+                      EXP_NUM === 10 ? 'CONGRATULATIONS! YOU WON A FREE IPHONE' : 'ENTER TEXT...';
+  
+  workspace.innerHTML = `
+    <div class="panel">
+      <div class="panel-title">
+        <svg width="16" height="16" style="vertical-align: middle; margin-right: 8px;">
+          <use href="/static/icons/icons.svg#icon-pencil"></use>
+        </svg>
+        INPUT TEXT
+      </div>
+      <textarea id="textInput" class="pixel-input" placeholder="${placeholder}"></textarea>
+      ${EXP_NUM === 9 ? '<label style="font-family:\'Press Start 2P\';font-size:10px;color:#888;display:block;margin-bottom:8px;">NUMBER OF WORDS:</label><input type="number" id="numWords" value="5" min="1" max="20" class="pixel-input" style="width:120px;margin-bottom:16px;">' : ''}
+      <button class="mc-button primary" id="submitBtn" style="width:100%;">ANALYZE</button>
+    </div>
+    <div class="panel">
+      <div class="panel-title">
+        <svg width="20" height="20" style="vertical-align: middle; margin-right: 8px;">
+          <use href="/static/icons/icons.svg#icon-chart"></use>
+        </svg>
+        RESULTS
+      </div>
+      <p style="font-family:'Press Start 2P';font-size:10px;color:#888;line-height:2;">RESULTS WILL APPEAR HERE AFTER ANALYSIS</p>
+      <div class="result-box" id="resultBox"></div>
+    </div>`;
+
+  document.getElementById('submitBtn').addEventListener('click', async () => {
+    const text = document.getElementById('textInput').value.trim();
+    if(!text){ alert('PLEASE ENTER SOME TEXT'); return; }
+
+    const submitBtn = document.getElementById('submitBtn');
+    waitForLoader(() => {
+      showLoader('LOADING MODEL...', 'FIRST REQUEST MAY TAKE 5-10 SECONDS');
+    });
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'PROCESSING...';
+
+    const payload = EXP_NUM === 8 ? {sentence:text} : 
+                    EXP_NUM === 9 ? {text, num_words:parseInt(document.getElementById('numWords').value)} :
+                    EXP_NUM === 10 ? {sms:text} : {text};
+
+    try{
+      const res = await fetch(exp.endpoint, {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (typeof hideLoader !== 'undefined') hideLoader();
+      if(res.status === 503){
+        document.getElementById('resultBox').innerHTML = `<div style="font-family:'Press Start 2P';font-size:10px;color:#fcee4b;line-height:2;">⚠ ${data.error}<br><br><span style="color:#666;font-size:8px;">RUN LOCALLY FOR FULL INFERENCE</span></div>`;
+        document.getElementById('resultBox').classList.add('show');
+        return;
+      }
+      displayResult(data);
+    }catch(err){
+      if (typeof hideLoader !== 'undefined') hideLoader();
+      alert('ERROR: ' + err.message);
+    }finally{
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'ANALYZE';
+    }
+  });
+} else if(exp.type === 'translate'){
+  workspace.innerHTML = `
+    <div class="panel">
+      <div class="panel-title">
+        <svg width="16" height="16" style="vertical-align:middle;margin-right:8px;">
+          <use href="/static/icons/icons.svg#icon-pencil"></use>
+        </svg>
+        ENGLISH INPUT
+      </div>
+      <textarea id="textInput" class="pixel-input" placeholder="HELLO HOW ARE YOU" style="min-height:120px;"></textarea>
+      
+      <div style="margin-top:16px;margin-bottom:8px;">
+        <div style="font-family:'Press Start 2P';font-size:10px;color:#888;margin-bottom:12px;">QUICK PHRASES:</div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+          <button class="mc-button secondary phrase-btn" data-phrase="hello">HELLO</button>
+          <button class="mc-button secondary phrase-btn" data-phrase="thank you">THANK YOU</button>
+          <button class="mc-button secondary phrase-btn" data-phrase="good morning">GOOD MORNING</button>
+          <button class="mc-button secondary phrase-btn" data-phrase="good night">GOOD NIGHT</button>
+          <button class="mc-button secondary phrase-btn" data-phrase="goodbye">GOODBYE</button>
+          <button class="mc-button secondary phrase-btn" data-phrase="how are you">HOW ARE YOU</button>
+          <button class="mc-button secondary phrase-btn" data-phrase="i am fine">I AM FINE</button>
+          <button class="mc-button secondary phrase-btn" data-phrase="what is your name">YOUR NAME?</button>
+          <button class="mc-button secondary phrase-btn" data-phrase="where are you">WHERE ARE YOU</button>
+          <button class="mc-button secondary phrase-btn" data-phrase="i am hungry">I AM HUNGRY</button>
+          <button class="mc-button secondary phrase-btn" data-phrase="water please">WATER PLEASE</button>
+          <button class="mc-button secondary phrase-btn" data-phrase="help me">HELP ME</button>
+        </div>
+      </div>
+      
+      <button class="mc-button primary" id="submitBtn" style="width:100%;margin-top:16px;">TRANSLATE TO HINDI</button>
+    </div>
+    <div class="panel">
+      <div class="panel-title">
+        <svg width="20" height="20" style="vertical-align:middle;margin-right:8px;">
+          <use href="/static/icons/icons.svg#icon-chart"></use>
+        </svg>
+        HINDI TRANSLATION
+      </div>
+      <p style="font-family:'Press Start 2P';font-size:10px;color:#888;line-height:2;">TRANSLATION WILL APPEAR HERE</p>
+      <div class="result-box" id="resultBox"></div>
+    </div>`;
+
+  // Add click handlers for phrase buttons
+  document.querySelectorAll('.phrase-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const phrase = btn.getAttribute('data-phrase');
+      document.getElementById('textInput').value = phrase;
+      // Auto-translate when phrase button is clicked
+      document.getElementById('submitBtn').click();
+    });
+  });
+
+  document.getElementById('submitBtn').addEventListener('click', async () => {
+    const text = document.getElementById('textInput').value.trim();
+    if(!text){ alert('PLEASE ENTER ENGLISH TEXT'); return; }
+    const submitBtn = document.getElementById('submitBtn');
+    waitForLoader(() => { showLoader('TRANSLATING...', 'SEQ2SEQ LSTM GENERATING HINDI'); });
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'TRANSLATING...';
+    try{
+      const res = await fetch(exp.endpoint, {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({text})
+      });
+      const data = await res.json();
+      if(typeof hideLoader !== 'undefined') hideLoader();
+      if(res.status === 503){
+        document.getElementById('resultBox').innerHTML = `<div style="font-family:'Press Start 2P';font-size:10px;color:#fcee4b;line-height:2;">⚠ ${data.error}<br><br><span style="color:#666;font-size:8px;">RUN LOCALLY FOR FULL INFERENCE</span></div>`;
+        document.getElementById('resultBox').classList.add('show');
+        return;
+      }
+      if(data.error){ alert('ERROR: ' + data.error); }
+      else { displayResult(data); }
+    }catch(err){
+      if(typeof hideLoader !== 'undefined') hideLoader();
+      alert('ERROR: ' + err.message);
+    }finally{
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'TRANSLATE TO HINDI';
+    }
+  });
+
+} else if(exp.type === 'resume'){
+  workspace.innerHTML = `
+    <div class="panel">
+      <div class="panel-title">
+        <svg width="16" height="16" style="vertical-align: middle; margin-right: 8px;">
+          <use href="/static/icons/icons.svg#icon-upload"></use>
+        </svg>
+        UPLOAD RESUME
+      </div>
+      <label class="file-upload-area" for="fileInput">
+        <div class="file-upload-icon">
+          <svg width="48" height="48">
+            <use href="/static/icons/icons.svg#icon-brain"></use>
+          </svg>
+        </div>
+        <div class="file-upload-text">UPLOAD PDF OR DOCX<br>OR PASTE TEXT BELOW</div>
+      </label>
+      <input type="file" id="fileInput" accept=".pdf,.docx" style="display:none;">
+      <div style="margin:16px 0;text-align:center;font-family:'Press Start 2P';font-size:8px;color:#666;">OR</div>
+      <textarea id="textInput" class="pixel-input" placeholder="PASTE YOUR RESUME TEXT HERE..." style="min-height:200px;"></textarea>
+      <button class="mc-button primary" id="submitBtn" style="width:100%;margin-top:16px;">ANALYZE RESUME</button>
+    </div>
+    <div class="panel">
+      <div class="panel-title">
+        <svg width="20" height="20" style="vertical-align: middle; margin-right: 8px;">
+          <use href="/static/icons/icons.svg#icon-chart"></use>
+        </svg>
+        AI ANALYSIS
+      </div>
+      <p style="font-family:'Press Start 2P';font-size:10px;color:#888;line-height:2;">UPLOAD OR PASTE RESUME TO GET AI-POWERED INSIGHTS</p>
+      <div class="result-box" id="resultBox"></div>
+    </div>`;
+
+  const fileInput = document.getElementById('fileInput');
+  const textInput = document.getElementById('textInput');
+  const submitBtn = document.getElementById('submitBtn');
+
+  fileInput.addEventListener('change', e => {
+    const file = e.target.files[0];
+    if(file){
+      textInput.value = `[FILE SELECTED: ${file.name}]`;
+      textInput.disabled = true;
+    }
+  });
+
+  submitBtn.addEventListener('click', async () => {
+    const file = fileInput.files[0];
+    const text = textInput.value.trim();
+    
+    if(!file && !text){ 
+      alert('PLEASE UPLOAD A FILE OR PASTE RESUME TEXT'); 
+      return; 
+    }
+    
+    waitForLoader(() => {
+      showLoader('ANALYZING RESUME...', 'BERT MODEL PROCESSING YOUR RESUME');
+    });
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'ANALYZING...';
+
+    try{
+      let res;
+      if(file){
+        const formData = new FormData();
+        formData.append('file', file);
+        res = await fetch(exp.endpoint, {method:'POST', body:formData});
+      } else {
+        res = await fetch(exp.endpoint, {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({text})
+        });
+      }
+      const data = await res.json();
+      if (typeof hideLoader !== 'undefined') hideLoader();
+      if(data.error){
+        alert('ERROR: ' + data.error);
+      } else {
+        displayResult(data);
+      }
+    }catch(err){
+      if (typeof hideLoader !== 'undefined') hideLoader();
+      alert('ERROR: ' + err.message);
+    }finally{
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'ANALYZE RESUME';
+      textInput.disabled = false;
+    }
+  });
+}
+
+function displayResult(data){
+  const box = document.getElementById('resultBox');
+  box.classList.add('show');
+
+  if(EXP_NUM === 2){
+    box.innerHTML = `
+      <div class="result-label">PREDICTED DIGIT</div>
+      <div class="result-value">${data.digit}</div>
+      <div class="result-label">CONFIDENCE</div>
+      <div class="pixel-progress"><div class="pixel-progress-fill" style="width:${data.confidence}%"></div></div>
+      <div style="text-align:right;margin-top:8px;font-family:'Press Start 2P';font-size:10px;color:#888;">${data.confidence}%</div>`;
+  }
+  else if(EXP_NUM === 3 || EXP_NUM === 45){
+    const label = data.label || data.emotion;
+    box.innerHTML = `
+      <div class="result-label">${EXP_NUM === 3 ? 'CLASSIFICATION' : 'DETECTED EMOTION'}</div>
+      <div class="result-value">${label}</div>
+      <div class="result-label">CONFIDENCE</div>
+      <div class="pixel-progress"><div class="pixel-progress-fill" style="width:${data.confidence}%"></div></div>
+      <div style="text-align:right;margin-top:8px;font-family:'Press Start 2P';font-size:10px;color:#888;">${data.confidence}%</div>`;
+  }
+  else if(EXP_NUM === 6 || EXP_NUM === 10){
+    const label = data.sentiment || data.label;
+    box.innerHTML = `
+      <div class="result-label">${EXP_NUM === 6 ? 'SENTIMENT' : 'CLASSIFICATION'}</div>
+      <div class="result-value">${label}</div>
+      <div class="result-label">CONFIDENCE</div>
+      <div class="pixel-progress"><div class="pixel-progress-fill" style="width:${data.confidence}%"></div></div>
+      <div style="text-align:right;margin-top:8px;font-family:'Press Start 2P';font-size:10px;color:#888;">${data.confidence}%</div>`;
+  }
+  else if(EXP_NUM === 7){
+    box.innerHTML = `
+      <div class="result-label">GENERATED CAPTION</div>
+      <div style="font-family:'Press Start 2P';font-size:12px;line-height:2;color:#fff;margin-top:12px;">${data.caption}</div>`;
+  }
+  else if(EXP_NUM === 8){
+    let html = '<div class="result-label">POS TAGS</div><div class="tokens-container">';
+    data.tokens.forEach(t => {
+      html += `<div class="token-box">
+        <div class="token-word">${t.word}</div>
+        <div class="token-tag">${t.tag}</div>
+        <div class="token-desc">${t.description}</div>
+      </div>`;
+    });
+    html += '</div>';
+    box.innerHTML = html;
+  }
+  else if(EXP_NUM === 9){
+    let html = '<div class="result-label">PREDICTED WORDS</div><div class="predictions-list">';
+    data.predictions.forEach((w,i) => {
+      html += `<div class="prediction-item">${i+1}. ${w.toUpperCase()}</div>`;
+    });
+    html += '</div><div class="result-label" style="margin-top:24px;">FULL TEXT</div>';
+    html += `<div style="background:var(--bg-dark);padding:16px;border:2px solid var(--border);margin-top:12px;font-family:'Press Start 2P';font-size:10px;line-height:2;">${data.full_text.toUpperCase()}</div>`;
+    box.innerHTML = html;
+  }
+  else if(EXP_NUM === 12){
+    box.innerHTML = `
+      <div class="result-label">DIRECTION</div>
+      <div style="font-family:'Press Start 2P';font-size:10px;color:var(--gold-yellow);margin-bottom:20px;">${data.direction}</div>
+      <div class="result-label">ENGLISH INPUT</div>
+      <div style="background:var(--bg-dark);padding:16px;border:2px solid var(--border);margin-bottom:20px;font-family:'Press Start 2P';font-size:11px;line-height:2;color:#ccc;">${data.input}</div>
+      <div class="result-label">HINDI TRANSLATION</div>
+      <div style="background:var(--bg-dark);padding:20px;border:4px solid var(--primary);margin-top:8px;font-size:22px;line-height:1.8;color:#fff;font-family:sans-serif;direction:ltr;">${data.translation}</div>`;
+  }
+  else if(EXP_NUM === 11){
+    let html = `
+      <div class="result-label">PREDICTED JOB ROLE</div>
+      <div class="result-value" style="font-size:18px;">${data.predicted_role}</div>
+      <div class="result-label">CONFIDENCE</div>
+      <div class="pixel-progress"><div class="pixel-progress-fill" style="width:${data.confidence}%"></div></div>
+      <div style="text-align:right;margin-top:8px;font-family:'Press Start 2P';font-size:10px;color:#888;">${data.confidence}%</div>
+      
+      <div class="result-label" style="margin-top:24px;">TOP 3 MATCHING ROLES</div>
+      <div style="margin-top:12px;">`;
+    data.top_3_roles.forEach((role, i) => {
+      html += `
+        <div style="background:var(--bg-dark);padding:12px;border-left:4px solid ${i===0?'var(--primary)':'var(--border)'};margin-bottom:8px;">
+          <div style="font-family:'Press Start 2P';font-size:10px;color:${i===0?'var(--primary)':'#fff'};">${i+1}. ${role.role}</div>
+          <div style="font-family:'Press Start 2P';font-size:8px;color:#888;margin-top:4px;">${role.confidence.toFixed(1)}% MATCH</div>
+        </div>`;
+    });
+    html += `</div>
+      
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px;">
+        <div style="background:var(--bg-dark);padding:16px;border:2px solid var(--border);text-align:center;">
+          <div style="font-family:'Press Start 2P';font-size:24px;color:var(--gold-yellow);">${data.resume_score}</div>
+          <div style="font-family:'Press Start 2P';font-size:8px;color:#888;margin-top:8px;">RESUME SCORE</div>
+        </div>
+        <div style="background:var(--bg-dark);padding:16px;border:2px solid var(--border);text-align:center;">
+          <div style="font-family:'Press Start 2P';font-size:24px;color:var(--diamond-cyan);">${data.ats_score}</div>
+          <div style="font-family:'Press Start 2P';font-size:8px;color:#888;margin-top:8px;">ATS SCORE</div>
+        </div>
+      </div>
+      
+      <div class="result-label" style="margin-top:24px;">FOUND SKILLS (${data.found_skills.length})</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">`;
+    data.found_skills.forEach(skill => {
+      html += `<span style="background:var(--primary);color:var(--obsidian-black);padding:6px 12px;font-family:'Press Start 2P';font-size:8px;border:2px solid var(--border);">${skill}</span>`;
+    });
+    html += `</div>
+      
+      <div class="result-label" style="margin-top:24px;">MISSING SKILLS</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">`;
+    data.missing_skills.forEach(skill => {
+      html += `<span style="background:var(--bg-dark);color:#ff6b6b;padding:6px 12px;font-family:'Press Start 2P';font-size:8px;border:2px solid #ff6b6b;">${skill}</span>`;
+    });
+    html += `</div>
+      
+      <div class="result-label" style="margin-top:24px;">RECOMMENDATIONS</div>
+      <div style="margin-top:12px;">`;
+    data.recommendations.forEach((rec, i) => {
+      html += `<div style="background:var(--bg-dark);padding:12px;border-left:4px solid var(--primary);margin-bottom:8px;font-family:'Press Start 2P';font-size:9px;line-height:1.8;color:#ccc;">${i+1}. ${rec}</div>`;
+    });
+    html += `</div>`;
+    box.innerHTML = html;
+  }
+}
+</script>
+
+</body>
+</html>

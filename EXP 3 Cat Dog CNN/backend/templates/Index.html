@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cat vs Dog — Classifier</title>
+  <style>
+    :root{
+      --bg:#f6f8fa;
+      --card:#fff;
+      --accent:#3366ff;
+      --muted:#7a7f87;
+      --success:#16a34a;
+      --danger:#ef4444;
+      --glass: rgba(255,255,255,0.6);
+      --radius:12px;
+      --shadow: 0 6px 18px rgba(17,24,39,0.08);
+      --max-width:980px;
+    }
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg,#eef2ff 0%, #f6f8fa 100%);
+      display:flex; align-items:center; justify-content:center;
+      padding:28px;
+    }
+    .app { width:100%; max-width:var(--max-width); background:var(--card); border-radius:18px; box-shadow:var(--shadow); padding:22px; box-sizing:border-box; display:grid; grid-template-columns: 420px 1fr; gap:20px; align-items:start; }
+    @media (max-width:900px){ .app{grid-template-columns: 1fr; padding:16px} .left, .right { width:100% } }
+    header{ grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:6px; }
+    h1{ font-size:20px; margin:0; display:flex; gap:12px; align-items:center; }
+    .subtitle{color:var(--muted); font-size:13px}
+
+    .panel{ background:linear-gradient(180deg, rgba(255,255,255,0.9), var(--card)); border-radius:12px; padding:18px; box-shadow: 0 4px 14px rgba(16,24,40,0.04); }
+    .left .panel { position:relative; }
+
+    .dropzone { border:2px dashed #e6e9ef; border-radius:10px; padding:18px; display:flex; flex-direction:column; gap:12px; align-items:center; transition:all .18s ease; background:linear-gradient(180deg, rgba(243,246,255,0.7), transparent); cursor:pointer; }
+    .dropzone.dragover{ border-color:var(--accent); transform:translateY(-3px); box-shadow:0 8px 20px rgba(51,102,255,0.06) }
+    .drop-icon{ width:56px; height:56px; border-radius:10px; display:grid; place-items:center; background:linear-gradient(180deg,var(--accent), #274bff); color:white; font-weight:700; font-size:20px; box-shadow: 0 6px 18px rgba(51,102,255,0.12); }
+    .drop-text{ font-weight:600 } .hint{ color:var(--muted); font-size:13px }
+
+    .controls { margin-top:12px; display:flex; gap:10px; flex-wrap:wrap; }
+    button, select { background:var(--accent); color:white; border:0; padding:10px 14px; border-radius:10px; font-weight:600; cursor:pointer; font-size:14px; }
+    button.ghost { background:transparent; color:var(--accent); border:1px solid rgba(51,102,255,0.14); }
+    input[type=file]{ display:none; }
+
+    .camera { margin-top:12px; border-radius:10px; overflow:hidden; position:relative; background:#000; min-height:240px; display:flex; align-items:center; justify-content:center; }
+    video { width:100%; height:100%; object-fit:cover; display:block; }
+    .camera-toolbar { position:absolute; left:12px; top:12px; display:flex; gap:8px; }
+    .capture-btn{ position:absolute; right:12px; bottom:12px; display:inline-flex; align-items:center; gap:8px; }
+    .capture-btn button { padding:12px 16px; border-radius:12px; }
+
+    .preview-card{ padding:18px; border-radius:12px; background:linear-gradient(180deg,#ffffff, #fbfcff); }
+    .image-frame{ width:100%; height:360px; border-radius:14px; background:#f7fafc; display:flex; align-items:center; justify-content:center; overflow:hidden; border:1px solid #eef2f6; position:relative; }
+    .image-frame img{ max-width:100%; max-height:100%; display:block; object-fit:contain; }
+
+    .meta { margin-top:12px; display:flex; justify-content:space-between; align-items:center; }
+    .result { margin-top:14px; display:flex; gap:12px; align-items:center; justify-content:space-between; }
+    .prediction { font-size:18px; font-weight:700; }
+    .confidence { width:100%; background:#eef3ff; height:14px; border-radius:8px; overflow:hidden; box-shadow:inset 0 -2px 6px rgba(0,0,0,0.03); }
+    .confidence > i { display:block; height:100%; background:linear-gradient(90deg,var(--accent), #6ea1ff); width:0%; transition:width .6s ease; }
+    .confidence-value { font-size:13px; color:var(--muted); }
+    .spinner{ width:38px; height:38px; border-radius:50%; border:4px solid rgba(0,0,0,0.08); border-top-color:var(--accent); animation:spin 1s linear infinite; }
+    @keyframes spin{ to{ transform:rotate(360deg) } }
+
+    .toast { position:fixed; right:18px; bottom:18px; background:#111827; color:white; padding:12px 16px; border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,0.18); font-size:14px; opacity:0; transform:translateY(12px); transition:all .24s ease; }
+    .toast.show{ opacity:1; transform:translateY(0) }
+
+    footer{ grid-column:1/-1; text-align:right; color:var(--muted); font-size:13px; margin-top:6px }
+    small { color:var(--muted) }
+  </style>
+</head>
+<body>
+  <div class="app" role="main" aria-labelledby="titleCard">
+    <header>
+      <div>
+        <h1 id="titleCard">🐾 Cat vs Dog — Classifier</h1>
+        <div class="subtitle">Upload an image or take a photo. Fast, private preview — send to server only when you press Predict.</div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center">
+        <small>Prepared by <strong>JJ</strong></small>
+      </div>
+    </header>
+
+    <!-- LEFT -->
+    <section class="left">
+      <div class="panel">
+        <label class="dropzone" id="dropzone" tabindex="0" aria-label="Drop image here or click to select">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="drop-icon">📁</div>
+            <div style="text-align:left">
+              <div class="drop-text">Drop image here or click to browse</div>
+              <div class="hint">PNG, JPG — up to 8 MB</div>
+            </div>
+          </div>
+          <input id="fileInput" type="file" accept="image/*" />
+        </label>
+
+        <div class="controls" style="margin-top:12px">
+          <button id="openFile" class="ghost" title="Upload image from device">Choose File</button>
+          <button id="toggleCamera" title="Open camera">Use Camera</button>
+          <select id="facingSelect" aria-label="Camera facing mode" title="Choose camera" style="padding:10px;border-radius:10px;border:1px solid #e6e9ef;background:white">
+            <option value="environment">Back (Environment)</option>
+            <option value="user">Front (Selfie)</option>
+          </select>
+        </div>
+
+        <div id="cameraArea" class="camera" style="display:none; margin-top:12px; border-radius:10px;">
+          <video id="video" autoplay playsinline></video>
+          <div class="camera-toolbar">
+            <button id="stopCamera" class="ghost">Close</button>
+          </div>
+          <div class="capture-btn">
+            <button id="capture" title="Capture photo">📸 Capture</button>
+          </div>
+        </div>
+
+        <div style="margin-top:12px; display:flex; gap:10px;">
+          <button id="predictBtn" style="flex:1" disabled>Predict</button>
+          <button id="clearBtn" class="ghost">Clear</button>
+        </div>
+
+        <div style="margin-top:10px; font-size:13px; color:var(--muted);">
+          Tips: For best results use a single centered pet image. Avoid heavy blur.
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT -->
+    <section class="right">
+      <div class="preview-card">
+        <div class="image-frame" id="imageFrame" aria-live="polite">
+          <img id="previewImage" alt="Selected preview" src="" style="display:none" />
+          <div id="placeholder" style="text-align:center;color:var(--muted);padding:18px;">
+            <div style="font-size:26px">📷</div>
+            <div style="margin-top:8px;font-weight:600">No image selected</div>
+            <div style="margin-top:6px">Upload or capture a photo to preview here</div>
+          </div>
+        </div>
+
+        <div class="meta">
+          <div>
+            <div><strong id="fileName">—</strong></div>
+            <div style="color:var(--muted);font-size:13px" id="fileInfo">Resolution: — • Size: —</div>
+          </div>
+          <div id="loadingIndicator" style="display:none"><div class="spinner" title="Processing"></div></div>
+        </div>
+
+        <div class="result">
+          <div style="flex:1">
+            <div style="display:flex; align-items:center; gap:12px">
+              <div class="prediction" id="predictionLabel">Prediction: —</div>
+              <div id="badges" style="display:flex;gap:6px"></div>
+            </div>
+            <div style="margin-top:10px">
+              <div class="confidence" aria-hidden="true" title="Confidence">
+                <i id="confidenceBar"></i>
+              </div>
+              <div style="display:flex;justify-content:space-between; margin-top:6px">
+                <div class="confidence-value" id="confidenceText">Confidence: —</div>
+                <div style="font-size:13px;color:var(--muted)" id="serverStatus">Server: idle</div>
+              </div>
+            </div>
+          </div>
+          <div style="width:120px;text-align:center">
+            <button id="downloadBtn" class="ghost" style="width:100%" disabled>Download</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <canvas id="captureCanvas" style="display:none"></canvas>
+
+  <script>
+    // Elements
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('fileInput');
+    const openFile = document.getElementById('openFile');
+    const previewImage = document.getElementById('previewImage');
+    const placeholder = document.getElementById('placeholder');
+    const fileNameEl = document.getElementById('fileName');
+    const fileInfoEl = document.getElementById('fileInfo');
+    const predictBtn = document.getElementById('predictBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const loadingIndicator = document.getElementById('loadingIndicator');
+    const predictionLabel = document.getElementById('predictionLabel');
+    const confidenceBar = document.getElementById('confidenceBar');
+    const confidenceText = document.getElementById('confidenceText');
+    const serverStatus = document.getElementById('serverStatus');
+    const toast = document.getElementById('toast');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    // Camera elements
+    const toggleCamera = document.getElementById('toggleCamera');
+    const cameraArea = document.getElementById('cameraArea');
+    const video = document.getElementById('video');
+    const captureBtn = document.getElementById('capture');
+    const stopCamera = document.getElementById('stopCamera');
+    const facingSelect = document.getElementById('facingSelect');
+    const canvas = document.getElementById('captureCanvas');
+
+    let currentFile = null;
+    let mediaStream = null;
+
+    // Helpers
+    function showToast(msg, time=3000){
+      toast.innerText = msg;
+      toast.classList.add('show');
+      setTimeout(()=> toast.classList.remove('show'), time);
+    }
+    function setPrediction(pred, conf){
+      predictionLabel.innerText = pred ? `Prediction: ${pred}` : 'Prediction: —';
+      if(conf !== undefined && conf !== null){
+        const pct = Math.round(conf * 100);
+        confidenceBar.style.width = pct + '%';
+        confidenceText.innerText = `Confidence: ${pct}%`;
+      } else {
+        confidenceBar.style.width = '0%';
+        confidenceText.innerText = 'Confidence: —';
+      }
+    }
+
+    function resetUI(){
+      previewImage.style.display='none';
+      previewImage.src='';
+      placeholder.style.display='block';
+      fileNameEl.innerText = '—';
+      fileInfoEl.innerText = 'Resolution: — • Size: —';
+      predictBtn.disabled = true;
+      downloadBtn.disabled = true;
+      setPrediction(null, null);
+    }
+
+    function updateFileInfo(file, width, height){
+      fileNameEl.innerText = file.name || 'captured.png';
+      const sizeKB = (file.size/1024).toFixed(0);
+      fileInfoEl.innerText = `Resolution: ${width}×${height} • Size: ${sizeKB} KB`;
+      downloadBtn.disabled = false;
+    }
+
+    // Robust loadFile with onload/onerror and debug logs
+    function loadFile(file){
+      if(!file) return;
+      const url = URL.createObjectURL(file);
+      previewImage.style.display = 'none';
+
+      previewImage.onerror = () => {
+        console.error('Preview load failed for', file);
+        showToast('Preview failed to load');
+        URL.revokeObjectURL(url);
+        previewImage.src = '';
+        placeholder.style.display = 'block';
+        predictBtn.disabled = true;
+      };
+
+      previewImage.onload = () => {
+        console.log('Preview loaded', file);
+        placeholder.style.display='none';
+        previewImage.style.display='block';
+        const w = previewImage.naturalWidth || '—';
+        const h = previewImage.naturalHeight || '—';
+        updateFileInfo(file, w, h);
+        URL.revokeObjectURL(url);
+      };
+
+      previewImage.src = url;
+      currentFile = file;
+      predictBtn.disabled = false;
+    }
+
+    // Drag & drop
+    dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('dragover'); });
+    dropzone.addEventListener('dragleave', e => { dropzone.classList.remove('dragover'); });
+    dropzone.addEventListener('drop', e => {
+      e.preventDefault(); dropzone.classList.remove('dragover');
+      const f = e.dataTransfer.files?.[0];
+      if(f) handleFileSelection(f);
+    });
+    dropzone.addEventListener('click', ()=> fileInput.click());
+    openFile.addEventListener('click', ()=> fileInput.click());
+    fileInput.addEventListener('change', e => {
+      const f = e.target.files?.[0];
+      if(f) handleFileSelection(f);
+    });
+
+    // Handle file
+    function handleFileSelection(file){
+      if(!file.type.startsWith('image/')) {
+        showToast('Please select an image file.');
+        return;
+      }
+      if(file.size > 8 * 1024 * 1024){
+        showToast('File too large. Choose under 8 MB.');
+        return;
+      }
+      loadFile(file);
+      setPrediction(null, null);
+      serverStatus.innerText = 'Server: idle';
+    }
+
+    // Clear
+    clearBtn.addEventListener('click', () => {
+      resetUI();
+      if(mediaStream) stopStream();
+      showToast('Cleared');
+    });
+
+    // Download function for preview image
+    downloadBtn.addEventListener('click', () => {
+      if(!currentFile) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(currentFile);
+      a.download = currentFile.name || 'image.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+
+    // PREDICT
+    predictBtn.addEventListener('click', async () => {
+      if(!currentFile) { showToast('No image selected'); return; }
+      setPrediction(null, null);
+      loadingIndicator.style.display='block';
+      predictBtn.disabled = true;
+      serverStatus.innerText = 'Server: sending...';
+
+      try {
+        const fd = new FormData();
+        fd.append('file', currentFile, currentFile.name || 'upload.png');
+
+        const resp = await fetch('/predict', { method:'POST', body:fd });
+        if(!resp.ok) throw new Error(`Server error: ${resp.status}`);
+        const data = await resp.json();
+
+        const pred = data.prediction || data.label || null;
+        const conf = (data.confidence !== undefined) ? data.confidence : null;
+
+        setPrediction(pred, conf);
+
+        // IMPORTANT CHANGE:
+        // DO NOT overwrite the local preview image with server image_url.
+        // This ensures the preview remains visible exactly as the user selected it.
+        // (If you still want to show server-processed image, add a separate UI toggle.)
+
+        serverStatus.innerText = 'Server: done';
+        showToast('Prediction received', 2000);
+      } catch (err){
+        console.error(err);
+        serverStatus.innerText = 'Server: error';
+        showToast('Prediction failed — check server console or endpoint /predict');
+      } finally {
+        loadingIndicator.style.display='none';
+        predictBtn.disabled = false;
+      }
+    });
+
+    // CAMERA HANDLING (unchanged logic)
+    async function startCamera(){
+      const facing = facingSelect.value || 'environment';
+      const constraints = { audio: false, video: { facingMode: { ideal: facing } } };
+      try {
+        stopStream();
+        mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+        video.srcObject = mediaStream;
+        cameraArea.style.display = 'block';
+        showToast('Camera started');
+      } catch (err){
+        console.error('Camera error', err);
+        showToast('Camera unavailable or permission denied');
+        cameraArea.style.display = 'none';
+      }
+    }
+
+    function stopStream(){
+      if(mediaStream){
+        mediaStream.getTracks().forEach(t=>t.stop());
+        mediaStream = null;
+      }
+      video.pause();
+      video.srcObject = null;
+      cameraArea.style.display = 'none';
+    }
+
+    toggleCamera.addEventListener('click', () => {
+      if(cameraArea.style.display === 'block') {
+        stopStream();
+      } else {
+        startCamera();
+      }
+    });
+    stopCamera.addEventListener('click', () => stopStream());
+
+    facingSelect.addEventListener('change', async ()=> {
+      if(mediaStream) await startCamera();
+    });
+
+    captureBtn.addEventListener('click', async () => {
+      if(!mediaStream) return;
+      const vw = video.videoWidth || 640;
+      const vh = video.videoHeight || 480;
+      const maxDim = 1024;
+      let dw = vw, dh = vh;
+      if(Math.max(vw, vh) > maxDim){
+        const scale = maxDim / Math.max(vw, vh);
+        dw = Math.round(vw * scale);
+        dh = Math.round(vh * scale);
+      }
+      canvas.width = dw; canvas.height = dh;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, dw, dh);
+      canvas.toBlob(async (blob) => {
+        if(!blob) { showToast('Capture failed'); return; }
+        const capturedFile = new File([blob], 'captured.png', { type:'image/png' });
+        loadFile(capturedFile);
+        showToast('Photo captured');
+      }, 'image/png', 0.92);
+    });
+
+    dropzone.addEventListener('keydown', (e) => {
+      if(e.key === 'Enter' || e.key === ' ') fileInput.click();
+    });
+
+    // Initialize
+    resetUI();
+
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      toggleCamera.style.display = 'none';
+      facingSelect.style.display = 'none';
+    }
+  </script>
+</body>
+</html>

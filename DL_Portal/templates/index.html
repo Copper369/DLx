@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧠 Deep Learning Lab - Neural Network Experiments</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --c1:#00ffff;--c2:#ff00ff;--c3:#ffff00;--c4:#00ff88;
+  --bg:#0a0a15;--card:#12121f;--border:#1f1f35;
+  --glow-cyan:rgba(0,255,255,0.4);--glow-pink:rgba(255,0,255,0.4);
+}
+body{background:var(--bg);color:#fff;font-family:'Inter','Segoe UI',sans-serif;overflow-x:hidden;
+     background:radial-gradient(ellipse at top,#1a1a2e 0%,#0a0a15 50%);}
+canvas#bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+
+/* NAV */
+nav{position:fixed;top:0;width:100%;z-index:100;padding:20px 50px;
+    display:flex;justify-content:space-between;align-items:center;
+    background:rgba(10,10,21,0.85);backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--border);
+    box-shadow:0 4px 30px rgba(0,0,0,0.3);}
+.logo{font-size:24px;font-weight:900;background:linear-gradient(135deg,var(--c1),var(--c2));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+      text-shadow:0 0 30px var(--glow-cyan);letter-spacing:-1px;
+      animation:glow 3s ease-in-out infinite;}
+@keyframes glow{0%,100%{filter:brightness(1);}50%{filter:brightness(1.3);}}
+.nav-links{display:flex;gap:32px;}
+.nav-links a{color:#bbb;text-decoration:none;font-size:15px;font-weight:500;
+             transition:all .3s;position:relative;}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;
+                    background:linear-gradient(90deg,var(--c1),var(--c2));transition:width .3s;}
+.nav-links a:hover{color:#fff;}
+.nav-links a:hover::after{width:100%;}
+
+/* HERO */
+.hero{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;
+      justify-content:center;align-items:center;text-align:center;padding:120px 20px 80px;
+      animation:fadeIn 1s ease-out;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+.hero-badge{background:rgba(0,255,255,0.15);border:1px solid var(--c1);
+            color:var(--c1);font-size:12px;padding:8px 20px;border-radius:30px;
+            margin-bottom:30px;letter-spacing:3px;text-transform:uppercase;font-weight:700;
+            box-shadow:0 0 20px var(--glow-cyan);animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.05);}}
+.hero h1{font-size:clamp(48px,9vw,110px);font-weight:900;line-height:1.05;margin-bottom:24px;
+         letter-spacing:-2px;}
+.hero h1 span{background:linear-gradient(135deg,var(--c1) 0%,var(--c2) 50%,var(--c3) 100%);
+              -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+              animation:gradient 5s ease infinite;background-size:200% 200%;}
+@keyframes gradient{0%,100%{background-position:0% 50%;}50%{background-position:100% 50%;}}
+.hero p{font-size:20px;color:#999;max-width:700px;margin-bottom:50px;line-height:1.8;}
+.hero-btns{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;}
+.btn-primary{padding:16px 40px;background:linear-gradient(135deg,var(--c1),var(--c2));
+             color:#000;border:none;border-radius:12px;font-size:16px;font-weight:800;
+             cursor:pointer;transition:all .4s;text-decoration:none;
+             box-shadow:0 8px 25px rgba(0,255,255,0.3);position:relative;overflow:hidden;}
+.btn-primary::before{content:'';position:absolute;top:50%;left:50%;width:0;height:0;
+                     border-radius:50%;background:rgba(255,255,255,0.3);
+                     transform:translate(-50%,-50%);transition:width .6s,height .6s;}
+.btn-primary:hover::before{width:300px;height:300px;}
+.btn-primary:hover{transform:translateY(-4px);box-shadow:0 15px 40px rgba(0,255,255,0.5);}
+.btn-outline{padding:16px 40px;background:transparent;color:#fff;
+             border:2px solid #444;border-radius:12px;font-size:16px;font-weight:700;
+             cursor:pointer;transition:all .4s;text-decoration:none;}
+.btn-outline:hover{border-color:var(--c1);color:var(--c1);
+                   box-shadow:0 0 20px var(--glow-cyan);transform:translateY(-4px);}
+
+/* STATS */
+.stats{display:flex;gap:50px;justify-content:center;flex-wrap:wrap;
+       margin-top:70px;padding:40px 50px;
+       background:rgba(255,255,255,0.04);border:1px solid var(--border);
+       border-radius:20px;backdrop-filter:blur(15px);
+       box-shadow:0 8px 32px rgba(0,0,0,0.3);}
+.stat{text-align:center;min-width:100px;}
+.stat-num{font-size:48px;font-weight:900;background:linear-gradient(135deg,var(--c1),var(--c2));
+          -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+          text-shadow:0 0 30px var(--glow-cyan);}
+.stat-label{font-size:14px;color:#777;margin-top:8px;text-transform:uppercase;
+            letter-spacing:1px;font-weight:600;}
+
+/* SECTION */
+section{position:relative;z-index:1;padding:80px 40px;max-width:1400px;margin:0 auto;}
+.section-title{text-align:center;margin-bottom:60px;}
+.section-title h2{font-size:clamp(28px,4vw,48px);font-weight:800;margin-bottom:12px;}
+.section-title h2 span{background:linear-gradient(135deg,var(--c1),var(--c2));
+                        -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.section-title p{color:#666;font-size:16px;}
+
+/* EXPERIMENT GRID */
+.exp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:30px;}
+.exp-card{background:var(--card);border:1px solid var(--border);border-radius:20px;
+          padding:32px;cursor:pointer;transition:all .4s;position:relative;overflow:hidden;
+          text-decoration:none;color:inherit;display:block;
+          box-shadow:0 4px 20px rgba(0,0,0,0.2);}
+.exp-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;
+                  background:var(--accent);opacity:0;transition:opacity .4s;}
+.exp-card::after{content:'';position:absolute;top:50%;left:50%;width:0;height:0;
+                 background:radial-gradient(circle,var(--accent-glow),transparent);
+                 opacity:0;transition:all .6s;border-radius:50%;transform:translate(-50%,-50%);}
+.exp-card:hover{transform:translateY(-10px) scale(1.02);border-color:var(--accent);
+                box-shadow:0 25px 50px rgba(0,0,0,0.5),0 0 40px var(--accent-glow);}
+.exp-card:hover::before{opacity:1;}
+.exp-card:hover::after{width:400px;height:400px;opacity:0.1;}
+.exp-num{font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;
+         color:var(--accent);margin-bottom:16px;}
+.exp-icon{font-size:50px;margin-bottom:20px;filter:drop-shadow(0 0 10px var(--accent));}
+.exp-card h3{font-size:20px;font-weight:800;margin-bottom:12px;letter-spacing:-0.5px;}
+.exp-card p{font-size:14px;color:#888;line-height:1.7;margin-bottom:20px;}
+.exp-tags{display:flex;gap:8px;flex-wrap:wrap;}
+.tag{font-size:11px;padding:5px 12px;border-radius:20px;
+     background:rgba(255,255,255,0.06);border:1px solid #333;color:#999;
+     font-weight:600;transition:all .3s;}
+.exp-card:hover .tag{background:rgba(255,255,255,0.1);border-color:var(--accent);color:var(--accent);}
+.exp-arrow{position:absolute;bottom:28px;right:28px;font-size:24px;
+           color:var(--accent);opacity:0;transition:all .4s;}
+.exp-card:hover .exp-arrow{opacity:1;transform:translateX(6px);}
+
+/* ARCHITECTURE SECTION */
+.arch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px;}
+.arch-card{background:var(--card);border:1px solid var(--border);border-radius:16px;
+           padding:28px;text-align:center;transition:all .4s;cursor:pointer;
+           box-shadow:0 4px 15px rgba(0,0,0,0.2);}
+.arch-card:hover{transform:translateY(-8px);border-color:var(--c1);
+                 box-shadow:0 15px 35px rgba(0,0,0,0.4),0 0 30px rgba(0,255,255,0.2);}
+.arch-icon{font-size:40px;margin-bottom:14px;filter:drop-shadow(0 0 8px var(--c1));}
+.arch-card h4{font-size:16px;font-weight:700;margin-bottom:10px;color:#fff;}
+.arch-card p{font-size:13px;color:#666;line-height:1.6;}
+
+/* FOOTER */
+footer{position:relative;z-index:1;text-align:center;padding:40px;
+       border-top:1px solid var(--border);color:#444;font-size:13px;}
+
+/* SCROLL REVEAL */
+.reveal{opacity:0;transform:translateY(50px);transition:all .8s cubic-bezier(0.4,0,0.2,1);}
+.reveal.visible{opacity:1;transform:translateY(0);}
+
+/* FLOATING ELEMENTS */
+@keyframes float{0%,100%{transform:translateY(0px);}50%{transform:translateY(-20px);}}
+.float{animation:float 6s ease-in-out infinite;}
+
+/* LOADING SPINNER */
+.spinner{width:50px;height:50px;border:4px solid rgba(255,255,255,0.1);
+         border-top-color:var(--c1);border-radius:50%;animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<nav>
+  <div class="logo">🌱 DEEP LEARNING</div>
+  <div class="nav-links">
+    <a href="#experiments">Experiments</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#about">About</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">🧠 Deep Learning Experiments Portal</div>
+  <h1>Explore <span>Neural Networks</span><br>in Action</h1>
+  <p>9 deep learning experiments — from digit recognition to image captioning — all running live in your browser.</p>
+  <div class="hero-btns">
+    <a href="#experiments" class="btn-primary">Launch Experiments</a>
+    <a href="#architecture" class="btn-outline">View Architectures</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="stat-num">9</div><div class="stat-label">Experiments</div></div>
+    <div class="stat"><div class="stat-num">6+</div><div class="stat-label">Model Types</div></div>
+    <div class="stat"><div class="stat-num">Live</div><div class="stat-label">Inference</div></div>
+    <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Local</div></div>
+  </div>
+</div>
+
+<!-- EXPERIMENTS -->
+<section id="experiments">
+  <div class="section-title reveal">
+    <h2>All <span>Experiments</span></h2>
+    <p>Click any experiment to open its workspace and run live demos</p>
+  </div>
+  <div class="exp-grid" id="expGrid"></div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section id="architecture">
+  <div class="section-title reveal">
+    <h2>Model <span>Architectures</span></h2>
+    <p>The neural network building blocks used across all experiments</p>
+  </div>
+  <div class="arch-grid reveal">
+    <div class="arch-card"><div class="arch-icon">🔢</div><h4>ANN</h4><p>Artificial Neural Network — fully connected layers for classification</p></div>
+    <div class="arch-card"><div class="arch-icon">🖼️</div><h4>CNN</h4><p>Convolutional Neural Network — spatial feature extraction from images</p></div>
+    <div class="arch-card"><div class="arch-icon">🔄</div><h4>RNN</h4><p>Recurrent Neural Network — sequential data processing with memory</p></div>
+    <div class="arch-card"><div class="arch-icon">🧠</div><h4>LSTM</h4><p>Long Short-Term Memory — handles long-range dependencies in sequences</p></div>
+    <div class="arch-card"><div class="arch-icon">⚡</div><h4>GRU</h4><p>Gated Recurrent Unit — efficient RNN variant with fewer parameters</p></div>
+    <div class="arch-card"><div class="arch-icon">🚀</div><h4>Transfer Learning</h4><p>Pre-trained models (MobileNet, VGG16) fine-tuned for new tasks</p></div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="section-title reveal">
+    <h2>About This <span>Lab</span></h2>
+    <p>A collection of deep learning experiments built with TensorFlow/Keras and Flask</p>
+  </div>
+</section>
+
+<footer>Built with TensorFlow · Flask · Three.js · ❤️</footer>
+
+<script>
+// ── Experiment data ──
+const EXPS = [
+  { num:2,  icon:'🔢', title:'MNIST Digit Classifier',       desc:'ANN trained on 60,000 handwritten digits. Draw or upload a digit image and watch it classify in real-time.',          tags:['ANN','MNIST','Classification'],  accent:'#00ffff', accentGlow:'rgba(0,255,255,0.3)' },
+  { num:3,  icon:'🐱', title:'Cat vs Dog CNN',               desc:'CNN classifier using MobileNet to distinguish cats from dogs with high accuracy.',                                    tags:['CNN','MobileNet','Binary'],       accent:'#ff6b6b', accentGlow:'rgba(255,107,107,0.3)' },
+  { num:45, icon:'😊', title:'Emotion Detection',            desc:'Facial emotion recognition using CNN — detects 7 emotions: Angry, Disgust, Fear, Happy, Sad, Surprise, Neutral.',    tags:['CNN','Emotion','Face'],           accent:'#ffd93d', accentGlow:'rgba(255,217,61,0.3)' },
+  { num:6,  icon:'🎬', title:'Sentiment Analysis RNN',       desc:'Bidirectional RNN trained on 50,000 IMDB reviews. Classifies any text as Positive or Negative.',                     tags:['RNN','IMDB','NLP'],               accent:'#6bcb77', accentGlow:'rgba(107,203,119,0.3)' },
+  { num:7,  icon:'🖼️', title:'Image Captioning',             desc:'One-to-many RNN encoder-decoder. VGG16 encodes the image, LSTM decoder generates a natural language caption.',       tags:['VGG16','LSTM','Encoder-Decoder'], accent:'#a855f7', accentGlow:'rgba(168,85,247,0.3)' },
+  { num:8,  icon:'🏷️', title:'POS Tagging',                  desc:'Synchronous many-to-many Bi-LSTM. Every input word maps to an output POS tag simultaneously.',                       tags:['Bi-LSTM','NLP','Tagging'],        accent:'#f97316', accentGlow:'rgba(249,115,22,0.3)' },
+  { num:9,  icon:'✍️', title:'LSTM Next Word Prediction',    desc:'LSTM language model that predicts the next N words given a seed text. Type a phrase and watch it complete.',         tags:['LSTM','Language Model','NLP'],    accent:'#38bdf8', accentGlow:'rgba(56,189,248,0.3)' },
+  { num:10, icon:'📱', title:'GRU SMS Spam Detector',        desc:'GRU recurrent network trained on SMS messages. Detects spam with high precision using sequence modeling.',            tags:['GRU','Spam','Classification'],    accent:'#fb7185', accentGlow:'rgba(251,113,133,0.3)' },
+];
+
+const grid = document.getElementById('expGrid');
+EXPS.forEach((e, i) => {
+  const card = document.createElement('a');
+  card.href = `/exp/${e.num}`;
+  card.className = 'exp-card reveal';
+  card.style.setProperty('--accent', e.accent);
+  card.style.setProperty('--accent-glow', e.accentGlow);
+  card.style.animationDelay = `${i * 0.1}s`;
+  card.innerHTML = `
+    <div class="exp-num">EXP ${e.num === 45 ? '4 & 5' : e.num}</div>
+    <div class="exp-icon">${e.icon}</div>
+    <h3>${e.title}</h3>
+    <p>${e.desc}</p>
+    <div class="exp-tags">${e.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+    <div class="exp-arrow">→</div>`;
+  grid.appendChild(card);
+});
+
+// ── Scroll reveal ──
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ── 3D Particle Canvas ──
+const canvas = document.getElementById('bg');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [], mouse = {x:0,y:0};
+
+function resize(){ W=canvas.width=window.innerWidth; H=canvas.height=window.innerHeight; }
+resize(); window.addEventListener('resize', resize);
+window.addEventListener('mousemove', e => { mouse.x=e.clientX; mouse.y=e.clientY; });
+
+const COLORS = ['#00ffff','#ff00ff','#ffff00','#00ff88','#ff6600'];
+for(let i=0;i<60;i++){
+  particles.push({
+    x: Math.random()*window.innerWidth,
+    y: Math.random()*window.innerHeight,
+    vx:(Math.random()-.5)*.4, vy:(Math.random()-.5)*.4,
+    r: Math.random()*2+.5,
+    color: COLORS[Math.floor(Math.random()*COLORS.length)],
+    alpha: Math.random()*.6+.2
+  });
+}
+
+function drawFrame(){
+  ctx.clearRect(0,0,W,H);
+  // draw connections
+  for(let i=0;i<particles.length;i++){
+    for(let j=i+1;j<particles.length;j++){
+      const dx=particles[i].x-particles[j].x, dy=particles[i].y-particles[j].y;
+      const d=Math.sqrt(dx*dx+dy*dy);
+      if(d<120){
+        ctx.beginPath();
+        ctx.strokeStyle=`rgba(0,255,255,${(1-d/120)*.15})`;
+        ctx.lineWidth=.5;
+        ctx.moveTo(particles[i].x,particles[i].y);
+        ctx.lineTo(particles[j].x,particles[j].y);
+        ctx.stroke();
+      }
+    }
+    // mouse interaction
+    const mdx=particles[i].x-mouse.x, mdy=particles[i].y-mouse.y;
+    const md=Math.sqrt(mdx*mdx+mdy*mdy);
+    if(md<150){
+      ctx.beginPath();
+      ctx.strokeStyle=`rgba(255,0,255,${(1-md/150)*.3})`;
+      ctx.lineWidth=.8;
+      ctx.moveTo(particles[i].x,particles[i].y);
+      ctx.lineTo(mouse.x,mouse.y);
+      ctx.stroke();
+    }
+  }
+  // draw particles
+  particles.forEach(p=>{
+    p.x+=p.vx; p.y+=p.vy;
+    if(p.x<0||p.x>W) p.vx*=-1;
+    if(p.y<0||p.y>H) p.vy*=-1;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=p.color;
+    ctx.globalAlpha=p.alpha;
+    ctx.fill();
+    ctx.globalAlpha=1;
+  });
+  requestAnimationFrame(drawFrame);
+}
+drawFrame();
+</script>
+</body>
+</html>

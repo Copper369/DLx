@@ -1,0 +1,146 @@
+<!-- Minecraft-style Pixel Art Icons -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  
+  <!-- Brain Icon -->
+  <symbol id="icon-brain" viewBox="0 0 64 64">
+    <rect x="16" y="8" width="32" height="8" fill="#ff00ff"/>
+    <rect x="12" y="16" width="40" height="8" fill="#ff00ff"/>
+    <rect x="8" y="24" width="48" height="16" fill="#ff00ff"/>
+    <rect x="12" y="40" width="40" height="8" fill="#ff00ff"/>
+    <rect x="16" y="48" width="32" height="8" fill="#ff00ff"/>
+    <rect x="20" y="20" width="8" height="8" fill="#5decf5"/>
+    <rect x="36" y="20" width="8" height="8" fill="#5decf5"/>
+  </symbol>
+
+  <!-- Numbers Icon (for MNIST) -->
+  <symbol id="icon-numbers" viewBox="0 0 64 64">
+    <rect x="8" y="8" width="48" height="48" fill="#5decf5"/>
+    <rect x="12" y="12" width="40" height="40" fill="#1a1a2e"/>
+    <text x="32" y="45" font-family="monospace" font-size="32" fill="#5decf5" text-anchor="middle" font-weight="bold">7</text>
+  </symbol>
+
+  <!-- Cat Icon -->
+  <symbol id="icon-cat" viewBox="0 0 64 64">
+    <rect x="8" y="8" width="8" height="8" fill="#ff6b6b"/>
+    <rect x="48" y="8" width="8" height="8" fill="#ff6b6b"/>
+    <rect x="16" y="16" width="32" height="32" fill="#ff6b6b"/>
+    <rect x="20" y="24" width="8" height="8" fill="#000"/>
+    <rect x="36" y="24" width="8" height="8" fill="#000"/>
+    <rect x="28" y="36" width="8" height="4" fill="#000"/>
+  </symbol>
+
+  <!-- Emotion Icon -->
+  <symbol id="icon-emotion" viewBox="0 0 64 64">
+    <rect x="16" y="16" width="32" height="32" fill="#fcee4b"/>
+    <rect x="24" y="24" width="4" height="4" fill="#000"/>
+    <rect x="36" y="24" width="4" height="4" fill="#000"/>
+    <rect x="24" y="36" width="16" height="4" fill="#000"/>
+    <rect x="20" y="40" width="4" height="4" fill="#000"/>
+    <rect x="40" y="40" width="4" height="4" fill="#000"/>
+  </symbol>
+
+  <!-- Movie Icon -->
+  <symbol id="icon-movie" viewBox="0 0 64 64">
+    <rect x="8" y="16" width="48" height="32" fill="#17dd62"/>
+    <rect x="12" y="20" width="40" height="24" fill="#000"/>
+    <rect x="8" y="12" width="8" height="8" fill="#17dd62"/>
+    <rect x="20" y="12" width="8" height="8" fill="#17dd62"/>
+    <rect x="32" y="12" width="8" height="8" fill="#17dd62"/>
+    <rect x="44" y="12" width="8" height="8" fill="#17dd62"/>
+  </symbol>
+
+  <!-- Image Icon -->
+  <symbol id="icon-image" viewBox="0 0 64 64">
+    <rect x="8" y="8" width="48" height="48" fill="#a855f7"/>
+    <rect x="12" y="12" width="40" height="40" fill="#1a1a2e"/>
+    <rect x="16" y="40" width="8" height="8" fill="#fcee4b"/>
+    <rect x="24" y="32" width="8" height="16" fill="#17dd62"/>
+    <rect x="32" y="24" width="8" height="24" fill="#5decf5"/>
+    <rect x="40" y="28" width="8" height="20" fill="#ff6b6b"/>
+  </symbol>
+
+  <!-- Tag Icon -->
+  <symbol id="icon-tag" viewBox="0 0 64 64">
+    <rect x="8" y="16" width="32" height="32" fill="#E79C10"/>
+    <rect x="40" y="24" width="8" height="16" fill="#E79C10"/>
+    <rect x="48" y="32" width="8" height="8" fill="#E79C10"/>
+    <rect x="20" y="28" width="8" height="8" fill="#000"/>
+  </symbol>
+
+  <!-- Pencil Icon -->
+  <symbol id="icon-pencil" viewBox="0 0 64 64">
+    <rect x="40" y="8" width="8" height="8" fill="#4a80ff"/>
+    <rect x="32" y="16" width="8" height="8" fill="#4a80ff"/>
+    <rect x="24" y="24" width="8" height="8" fill="#fcee4b"/>
+    <rect x="16" y="32" width="8" height="8" fill="#fcee4b"/>
+    <rect x="8" y="40" width="8" height="8" fill="#fcee4b"/>
+    <rect x="8" y="48" width="8" height="8" fill="#000"/>
+  </symbol>
+
+  <!-- Phone Icon -->
+  <symbol id="icon-phone" viewBox="0 0 64 64">
+    <rect x="16" y="8" width="32" height="48" fill="#D53A33"/>
+    <rect x="20" y="12" width="24" height="36" fill="#000"/>
+    <rect x="28" y="52" width="8" height="4" fill="#000"/>
+  </symbol>
+
+  <!-- Upload Icon -->
+  <symbol id="icon-upload" viewBox="0 0 64 64">
+    <rect x="28" y="8" width="8" height="24" fill="#5decf5"/>
+    <rect x="20" y="16" width="8" height="8" fill="#5decf5"/>
+    <rect x="36" y="16" width="8" height="8" fill="#5decf5"/>
+    <rect x="8" y="40" width="48" height="16" fill="#5decf5"/>
+    <rect x="12" y="44" width="40" height="8" fill="#1a1a2e"/>
+  </symbol>
+
+  <!-- Chart Icon -->
+  <symbol id="icon-chart" viewBox="0 0 64 64">
+    <rect x="8" y="48" width="8" height="8" fill="#5decf5"/>
+    <rect x="20" y="40" width="8" height="16" fill="#17dd62"/>
+    <rect x="32" y="24" width="8" height="32" fill="#fcee4b"/>
+    <rect x="44" y="32" width="8" height="24" fill="#ff6b6b"/>
+  </symbol>
+
+  <!-- Lightning Icon -->
+  <symbol id="icon-lightning" viewBox="0 0 64 64">
+    <rect x="28" y="8" width="8" height="16" fill="#fcee4b"/>
+    <rect x="20" y="24" width="16" height="8" fill="#fcee4b"/>
+    <rect x="28" y="32" width="8" height="8" fill="#fcee4b"/>
+    <rect x="36" y="32" width="8" height="8" fill="#fcee4b"/>
+    <rect x="28" y="40" width="8" height="16" fill="#fcee4b"/>
+  </symbol>
+
+  <!-- Translate Icon (English → Hindi) -->
+  <symbol id="icon-translate" viewBox="0 0 64 64">
+    <!-- Left speech bubble -->
+    <rect x="4" y="4" width="28" height="20" fill="#f59e0b"/>
+    <rect x="8" y="28" width="8" height="6" fill="#f59e0b"/>
+    <!-- "A" letter -->
+    <rect x="12" y="8" width="4" height="12" fill="#0f0f23"/>
+    <rect x="16" y="8" width="4" height="4" fill="#0f0f23"/>
+    <rect x="20" y="8" width="4" height="12" fill="#0f0f23"/>
+    <rect x="12" y="14" width="12" height="3" fill="#0f0f23"/>
+    <!-- Right speech bubble -->
+    <rect x="32" y="20" width="28" height="20" fill="#5decf5"/>
+    <rect x="48" y="40" width="8" height="6" fill="#5decf5"/>
+    <!-- Hindi "अ" pixel art -->
+    <rect x="36" y="24" width="4" height="12" fill="#0f0f23"/>
+    <rect x="40" y="24" width="8" height="4" fill="#0f0f23"/>
+    <rect x="40" y="30" width="8" height="4" fill="#0f0f23"/>
+    <rect x="48" y="24" width="4" height="12" fill="#0f0f23"/>
+    <rect x="36" y="36" width="16" height="3" fill="#0f0f23"/>
+    <!-- Arrow between bubbles -->
+    <rect x="28" y="30" width="8" height="4" fill="#ffffff"/>
+    <rect x="32" y="26" width="4" height="4" fill="#ffffff"/>
+    <rect x="32" y="34" width="4" height="4" fill="#ffffff"/>
+  </symbol>
+
+  <!-- Cube Icon -->
+  <symbol id="icon-cube" viewBox="0 0 64 64">
+    <polygon points="32,8 56,24 56,48 32,56 8,48 8,24" fill="#5decf5"/>
+    <polygon points="32,8 56,24 32,32 8,24" fill="#1d9099"/>
+    <polygon points="32,32 32,56 8,48 8,24" fill="#D53A33"/>
+    <polygon points="32,32 32,56 56,48 56,24" fill="#E79C10"/>
+  </symbol>
+
+</svg>

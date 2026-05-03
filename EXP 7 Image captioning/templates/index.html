@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Captioning</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.3);
+            max-width: 700px;
+            width: 100%;
+            padding: 40px;
+        }
+        .header { text-align: center; margin-bottom: 30px; }
+        .header h1 { font-size: 28px; color: #333; margin-bottom: 8px; }
+        .header p { color: #666; font-size: 14px; }
+        .badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            font-size: 11px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            margin-top: 6px;
+        }
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            background: #f8f9ff;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+        .upload-area:hover, .upload-area.dragover {
+            background: #eef0ff;
+            border-color: #764ba2;
+        }
+        .upload-area p { color: #667eea; font-weight: 600; margin-bottom: 6px; }
+        .upload-area small { color: #999; }
+        #fileInput { display: none; }
+        .preview-wrap { display: none; margin-bottom: 20px; }
+        .preview-wrap.show { display: block; }
+        .preview-wrap img {
+            width: 100%;
+            max-height: 380px;
+            object-fit: contain;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-bottom: 12px;
+        }
+        .file-info { font-size: 12px; color: #888; margin-bottom: 12px; }
+        .btn-row { display: flex; gap: 10px; }
+        button {
+            flex: 1;
+            padding: 13px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(102,126,234,0.4); }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .btn-secondary { background: #f0f0f0; color: #555; border: 2px solid #e0e0e0; }
+        .btn-secondary:hover { background: #e8e8e8; }
+        .loading { display: none; text-align: center; padding: 24px; }
+        .loading.show { display: block; }
+        .spinner {
+            width: 44px; height: 44px;
+            border: 4px solid #f0f0f0;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 12px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .result { display: none; margin-top: 24px; }
+        .result.show { display: block; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+        .result-box {
+            background: linear-gradient(135deg, #84fab0, #8fd3f4);
+            border-radius: 12px;
+            padding: 22px;
+        }
+        .result-label { font-size: 12px; font-weight: 700; color: #555; text-transform: uppercase; margin-bottom: 10px; }
+        .caption-text {
+            background: white;
+            border-radius: 8px;
+            padding: 16px 20px;
+            font-size: 17px;
+            line-height: 1.6;
+            color: #333;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .error-box {
+            background: #fee;
+            border-left: 4px solid #c33;
+            color: #933;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-top: 16px;
+            display: none;
+        }
+        .error-box.show { display: block; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>Image Captioning</h1>
+        <p>One-to-Many RNN (Encoder-Decoder) — generates a caption for any image</p>
+        <span class="badge">EXP 7 — VGG16 + LSTM</span>
+    </div>
+
+    <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+        <p>Click to upload or drag &amp; drop an image</p>
+        <small>JPG, PNG, BMP supported (max 16 MB)</small>
+    </div>
+    <input type="file" id="fileInput" accept="image/*">
+
+    <div class="preview-wrap" id="previewWrap">
+        <img id="preview" alt="Preview">
+        <div class="file-info" id="fileInfo"></div>
+        <div class="btn-row">
+            <button class="btn-primary" id="captionBtn" onclick="generateCaption()">Generate Caption</button>
+            <button class="btn-secondary" onclick="clearAll()">Clear</button>
+        </div>
+    </div>
+
+    <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p style="color:#666;font-size:14px;">Analyzing image...</p>
+    </div>
+
+    <div class="error-box" id="errorBox"></div>
+
+    <div class="result" id="result">
+        <div class="result-box">
+            <div class="result-label">Generated Caption</div>
+            <div class="caption-text" id="captionText"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let selectedFile = null;
+
+    document.getElementById('fileInput').addEventListener('change', e => {
+        if (e.target.files[0]) handleFile(e.target.files[0]);
+    });
+
+    const ua = document.getElementById('uploadArea');
+    ua.addEventListener('dragover', e => { e.preventDefault(); ua.classList.add('dragover'); });
+    ua.addEventListener('dragleave', () => ua.classList.remove('dragover'));
+    ua.addEventListener('drop', e => {
+        e.preventDefault(); ua.classList.remove('dragover');
+        const f = e.dataTransfer.files[0];
+        if (f && f.type.startsWith('image/')) handleFile(f);
+    });
+
+    function handleFile(file) {
+        selectedFile = file;
+        const reader = new FileReader();
+        reader.onload = e => {
+            document.getElementById('preview').src = e.target.result;
+            document.getElementById('fileInfo').textContent = file.name + ' (' + (file.size/1024).toFixed(1) + ' KB)';
+            document.getElementById('previewWrap').classList.add('show');
+            document.getElementById('result').classList.remove('show');
+            document.getElementById('errorBox').classList.remove('show');
+        };
+        reader.readAsDataURL(file);
+    }
+
+    async function generateCaption() {
+        if (!selectedFile) return;
+        document.getElementById('result').classList.remove('show');
+        document.getElementById('errorBox').classList.remove('show');
+        document.getElementById('loading').classList.add('show');
+        document.getElementById('captionBtn').disabled = true;
+
+        try {
+            const fd = new FormData();
+            fd.append('image', selectedFile);
+            const res = await fetch('/caption', { method: 'POST', body: fd });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Failed');
+            document.getElementById('captionText').textContent = data.caption;
+            document.getElementById('result').classList.add('show');
+        } catch(e) {
+            const eb = document.getElementById('errorBox');
+            eb.textContent = 'Error: ' + e.message;
+            eb.classList.add('show');
+        } finally {
+            document.getElementById('loading').classList.remove('show');
+            document.getElementById('captionBtn').disabled = false;
+        }
+    }
+
+    function clearAll() {
+        selectedFile = null;
+        document.getElementById('fileInput').value = '';
+        document.getElementById('previewWrap').classList.remove('show');
+        document.getElementById('result').classList.remove('show');
+        document.getElementById('errorBox').classList.remove('show');
+    }
+</script>
+</body>
+</html>

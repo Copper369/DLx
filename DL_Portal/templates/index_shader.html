@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deep Learning Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,300&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  font-family: 'Inter', sans-serif;
+  background: #000;
+  color: #fff;
+  overflow-x: hidden;
+}
+
+/* ── Hero ── */
+.hero {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: #000;
+}
+
+#shaderCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  display: block;
+}
+
+/* ── Hero overlay content ── */
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 1.5rem;
+}
+
+/* ── Trust badge ── */
+.trust-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.5rem;
+  background: rgba(249, 115, 22, 0.1);
+  border: 1px solid rgba(253, 186, 116, 0.3);
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  color: #fed7aa;
+  backdrop-filter: blur(8px);
+  margin-bottom: 2rem;
+  opacity: 0;
+  animation: fadeInDown 0.8s ease-out 0s forwards;
+}
+
+/* ── Headlines ── */
+.hero-headline {
+  margin-bottom: 1.5rem;
+  line-height: 1;
+}
+
+.hero-h1-line1 {
+  display: block;
+  font-size: clamp(2.5rem, 8vw, 6rem);
+  font-weight: 800;
+  background: linear-gradient(90deg, #fdba74, #fbbf24, #fcd34d);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  background-size: 200% 200%;
+  animation: fadeInUp 0.8s ease-out 0.2s forwards, gradientShift 3s ease infinite;
+  opacity: 0;
+  letter-spacing: -0.03em;
+}
+
+.hero-h1-line2 {
+  display: block;
+  font-size: clamp(2.5rem, 8vw, 6rem);
+  font-weight: 800;
+  background: linear-gradient(90deg, #fde68a, #fb923c, #f87171);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  background-size: 200% 200%;
+  animation: fadeInUp 0.8s ease-out 0.4s forwards, gradientShift 3s ease 0.5s infinite;
+  opacity: 0;
+  letter-spacing: -0.03em;
+}
+
+/* ── Subtitle ── */
+.hero-subtitle {
+  max-width: 48rem;
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  font-weight: 300;
+  color: rgba(254, 215, 170, 0.9);
+  line-height: 1.6;
+  margin-bottom: 2.5rem;
+  opacity: 0;
+  animation: fadeInUp 0.8s ease-out 0.6s forwards;
+}
+
+/* ── Buttons ── */
+.hero-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
+  opacity: 0;
+  animation: fadeInUp 0.8s ease-out 0.8s forwards;
+}
+
+.btn-primary {
+  padding: 1rem 2rem;
+  background: linear-gradient(135deg, #f97316, #eab308);
+  color: #000;
+  border: none;
+  border-radius: 9999px;
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.3s, box-shadow 0.3s;
+  display: inline-block;
+}
+
+.btn-primary:hover {
+  transform: scale(1.05);
+  box-shadow: 0 20px 40px rgba(249, 115, 22, 0.35);
+}
+
+.btn-secondary {
+  padding: 1rem 2rem;
+  background: rgba(249, 115, 22, 0.1);
+  color: #fed7aa;
+  border: 1px solid rgba(253, 186, 116, 0.3);
+  border-radius: 9999px;
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.3s, background 0.3s, border-color 0.3s;
+  backdrop-filter: blur(8px);
+  display: inline-block;
+}
+
+.btn-secondary:hover {
+  transform: scale(1.05);
+  background: rgba(249, 115, 22, 0.2);
+  border-color: rgba(253, 186, 116, 0.5);
+}
+
+/* ── Keyframes ── */
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes gradientShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* ── Below-fold ── */
+.page-body { background: #050505; }
+
+.section {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 80px 40px;
+}
+
+@media (max-width: 640px) { .section { padding: 60px 20px; } }
+
+.section-eyebrow {
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(253,186,116,0.5);
+  margin-bottom: 1.25rem;
+}
+
+.section-title {
+  font-size: clamp(1.75rem, 4vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin-bottom: 3rem;
+  background: linear-gradient(135deg, #fdba74, #fbbf24);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Experiment grid ── */
+.exp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1px;
+  background: rgba(249,115,22,0.08);
+  border: 1px solid rgba(249,115,22,0.08);
+  border-radius: 1rem;
+  overflow: hidden;
+}
+
+.exp-card {
+  background: #050505;
+  padding: 2rem;
+  text-decoration: none;
+  color: inherit;
+  display: block;
+  transition: background 0.3s;
+  position: relative;
+}
+
+.exp-card:hover { background: #0f0f0f; }
+
+.exp-card::after {
+  content: '→';
+  position: absolute;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  color: rgba(249,115,22,0.3);
+  font-size: 1.1rem;
+  transition: all 0.3s;
+}
+
+.exp-card:hover::after {
+  color: #fb923c;
+  transform: translateX(4px);
+}
+
+.exp-num {
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(249,115,22,0.5);
+  margin-bottom: 0.75rem;
+}
+
+.exp-icon { font-size: 2rem; margin-bottom: 0.75rem; }
+
+.exp-card h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 0.6rem;
+  color: #fed7aa;
+  letter-spacing: -0.01em;
+}
+
+.exp-card p {
+  font-size: 0.78rem;
+  color: rgba(253,186,116,0.45);
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+
+.exp-tags { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+
+.tag {
+  font-size: 0.6rem;
+  padding: 2px 8px;
+  border: 1px solid rgba(249,115,22,0.2);
+  color: rgba(249,115,22,0.5);
+  border-radius: 9999px;
+  letter-spacing: 0.05em;
+}
+
+/* ── About / Thanks ── */
+.thanks-wrap {
+  max-width: 560px;
+  margin: 0 auto;
+  text-align: center;
+  border: 1px solid rgba(249,115,22,0.2);
+  padding: 3rem 2rem;
+  border-radius: 1rem;
+  background: rgba(249,115,22,0.03);
+}
+
+.thanks-stars {
+  font-size: 1.1rem;
+  letter-spacing: 0.6rem;
+  margin-bottom: 1.5rem;
+  opacity: 0.5;
+}
+
+.thanks-sublabel {
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(253,186,116,0.4);
+  margin-bottom: 1rem;
+}
+
+.thanks-name {
+  font-size: clamp(1.25rem, 3vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, #fdba74, #fbbf24);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 0.4rem;
+}
+
+.thanks-role {
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(253,186,116,0.45);
+  margin-bottom: 1.5rem;
+}
+
+.thanks-divider {
+  width: 40px;
+  height: 1px;
+  background: rgba(249,115,22,0.25);
+  margin: 0 auto 1.5rem;
+}
+
+.thanks-text {
+  font-size: 0.82rem;
+  color: rgba(253,186,116,0.4);
+  line-height: 1.9;
+}
+
+/* ── Footer ── */
+footer {
+  border-top: 1px solid rgba(249,115,22,0.08);
+  padding: 2rem 2.5rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: rgba(253,186,116,0.25);
+}
+
+/* ── Scroll-reveal ── */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     HERO
+══════════════════════════════════════════ -->
+<section class="hero">
+  <canvas id="shaderCanvas"></canvas>
+
+  <div class="hero-overlay">
+    <!-- Trust badge -->
+    <div class="trust-badge">
+      <span>✨</span>
+      <span>10 Deep Learning Experiments — Live Inference</span>
+    </div>
+
+    <!-- Headlines -->
+    <div class="hero-headline">
+      <span class="hero-h1-line1">Deep Learning</span>
+      <span class="hero-h1-line2">Lab in Action</span>
+    </div>
+
+    <!-- Subtitle -->
+    <p class="hero-subtitle">
+      From digit recognition to neural machine translation — explore 10 live deep learning experiments built with TensorFlow, Flask and Python.
+    </p>
+
+    <!-- Buttons -->
+    <div class="hero-buttons">
+      <a href="#experiments" class="btn-primary">Launch Experiments</a>
+      <a href="#about" class="btn-secondary">About the Lab</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     BELOW FOLD
+══════════════════════════════════════════ -->
+<div class="page-body">
+
+  <!-- Experiments -->
+  <section class="section" id="experiments">
+    <div class="section-eyebrow reveal">All Experiments</div>
+    <h2 class="section-title reveal">Neural Networks<br>in Action</h2>
+    <div class="exp-grid reveal" id="expGrid"></div>
+  </section>
+
+  <!-- About -->
+  <section class="section" id="about">
+    <div class="section-eyebrow reveal">About</div>
+    <h2 class="section-title reveal">Built with purpose</h2>
+    <div class="thanks-wrap reveal">
+      <div class="thanks-stars">✦ ✦ ✦</div>
+      <div class="thanks-sublabel">Special Thanks To</div>
+      <div class="thanks-name">Dr. Sachin Takmare</div>
+      <div class="thanks-role">Course Faculty</div>
+      <div class="thanks-divider"></div>
+      <div class="thanks-text">
+        For the guidance, knowledge and inspiration<br>
+        throughout this Deep Learning course.
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Built with TensorFlow · Flask · Python &nbsp;·&nbsp; ❤
+  </footer>
+
+</div>
+
+<!-- ══════════════════════════════════════════
+     WEBGL SHADER
+══════════════════════════════════════════ -->
+<script>
+(function () {
+  /* ── Shader source (ported from React component) ── */
+  const FRAG_SRC = `#version 300 es
+precision highp float;
+out vec4 O;
+uniform vec2 resolution;
+uniform float time;
+uniform vec2 move;
+uniform vec2 touch;
+uniform int pointerCount;
+uniform vec2 pointers;
+#define FC gl_FragCoord.xy
+#define T time
+#define R resolution
+#define MN min(R.x,R.y)
+
+float rnd(vec2 p){
+  p=fract(p*vec2(12.9898,78.233));
+  p+=dot(p,p+34.56);
+  return fract(p.x*p.y);
+}
+
+float noise(in vec2 p){
+  vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
+  float a=rnd(i),b=rnd(i+vec2(1,0)),c=rnd(i+vec2(0,1)),d=rnd(i+1.);
+  return mix(mix(a,b,u.x),mix(c,d,u.x),u.y);
+}
+
+float fbm(vec2 p){
+  float t=.0,a=1.;
+  mat2 m=mat2(1.,-.5,.2,1.2);
+  for(int i=0;i<5;i++){t+=a*noise(p);p*=2.*m;a*=.5;}
+  return t;
+}
+
+float clouds(vec2 p){
+  float d=1.,t=.0;
+  for(float i=.0;i<3.;i++){
+    float a=d*fbm(i*10.+p.x*.2+.2*(1.+i)*p.y+d+i*i+p);
+    t=mix(t,d,a);d=a;p*=2./(i+1.);
+  }
+  return t;
+}
+
+void main(void){
+  vec2 uv=(FC-.5*R)/MN,st=uv*vec2(2,1);
+  vec3 col=vec3(0);
+  float bg=clouds(vec2(st.x+T*.5,-st.y));
+  uv*=1.-.3*(sin(T*.2)*.5+.5);
+  for(float i=1.;i<12.;i++){
+    uv+=.1*cos(i*vec2(.1+.01*i,.8)+i*i+T*.5+.1*uv.x);
+    vec2 p=uv;
+    float d=length(p);
+    col+=.00125/d*(cos(sin(i)*vec3(1,2,3))+1.);
+    float b=noise(i+p+bg*1.731);
+    col+=.002*b/length(max(p,vec2(b*p.x*.02,p.y)));
+    col=mix(col,vec3(bg*.25,bg*.137,bg*.05),d);
+  }
+  O=vec4(col,1);
+}`;
+
+  const VERT_SRC = `#version 300 es
+precision highp float;
+in vec4 position;
+void main(){ gl_Position=position; }`;
+
+  const canvas = document.getElementById('shaderCanvas');
+  const gl = canvas.getContext('webgl2');
+  if (!gl) { console.warn('WebGL2 not supported'); return; }
+
+  /* ── Compile helpers ── */
+  function compileShader(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+      console.error(gl.getShaderInfoLog(s));
+      gl.deleteShader(s);
+      return null;
+    }
+    return s;
+  }
+
+  const vs = compileShader(gl.VERTEX_SHADER, VERT_SRC);
+  const fs = compileShader(gl.FRAGMENT_SHADER, FRAG_SRC);
+  if (!vs || !fs) return;
+
+  const prog = gl.createProgram();
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    console.error(gl.getProgramInfoLog(prog));
+    return;
+  }
+
+  /* ── Geometry ── */
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,1,-1,-1,1,1,1,-1]), gl.STATIC_DRAW);
+  const posLoc = gl.getAttribLocation(prog, 'position');
+  gl.enableVertexAttribArray(posLoc);
+  gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+  /* ── Uniform locations ── */
+  const uRes   = gl.getUniformLocation(prog, 'resolution');
+  const uTime  = gl.getUniformLocation(prog, 'time');
+  const uMove  = gl.getUniformLocation(prog, 'move');
+  const uTouch = gl.getUniformLocation(prog, 'touch');
+  const uPtrCnt= gl.getUniformLocation(prog, 'pointerCount');
+  const uPtrs  = gl.getUniformLocation(prog, 'pointers');
+
+  /* ── Resize ── */
+  function resize() {
+    const dpr = Math.max(1, 0.5 * window.devicePixelRatio);
+    canvas.width  = window.innerWidth  * dpr;
+    canvas.height = window.innerHeight * dpr;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  /* ── Pointer tracking ── */
+  const pointers = new Map();
+  let mouseCoords = [0, 0];
+  let moveDeltas  = [0, 0];
+
+  function mapCoords(x, y) {
+    const dpr = Math.max(1, 0.5 * window.devicePixelRatio);
+    return [x * dpr, canvas.height - y * dpr];
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    pointers.set(e.pointerId, mapCoords(e.clientX, e.clientY));
+  });
+  canvas.addEventListener('pointerup', e => {
+    pointers.delete(e.pointerId);
+  });
+  canvas.addEventListener('pointerleave', e => {
+    pointers.delete(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, mapCoords(e.clientX, e.clientY));
+    mouseCoords = [e.clientX, e.clientY];
+    moveDeltas  = [moveDeltas[0] + e.movementX, moveDeltas[1] + e.movementY];
+  });
+
+  /* ── Render loop ── */
+  function render(now) {
+    gl.clearColor(0, 0, 0, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+
+    const ptrFlat = pointers.size > 0
+      ? Array.from(pointers.values()).flat()
+      : [0, 0];
+    const firstPtr = pointers.size > 0
+      ? Array.from(pointers.values())[0]
+      : mouseCoords;
+
+    gl.uniform2f(uRes,   canvas.width, canvas.height);
+    gl.uniform1f(uTime,  now * 1e-3);
+    gl.uniform2f(uMove,  moveDeltas[0], moveDeltas[1]);
+    gl.uniform2f(uTouch, firstPtr[0], firstPtr[1]);
+    gl.uniform1i(uPtrCnt, pointers.size);
+    gl.uniform2fv(uPtrs, ptrFlat);
+
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
+})();
+</script>
+
+<!-- ══════════════════════════════════════════
+     EXPERIMENT CARDS + SCROLL REVEAL
+══════════════════════════════════════════ -->
+<script>
+const EXPS = [
+  { num:2,  icon:'🔢', title:'MNIST Digit Classifier',    desc:'ANN trained on 60,000 handwritten digits.',              tags:['ANN','MNIST','Classification'] },
+  { num:3,  icon:'🐱', title:'Cat vs Dog CNN',            desc:'MobileNet CNN distinguishes cats from dogs.',            tags:['CNN','MobileNet','Binary'] },
+  { num:45, icon:'😊', title:'Emotion Detection',         desc:'CNN detects 7 facial emotions in real-time.',            tags:['CNN','Emotion','Face'] },
+  { num:6,  icon:'🎬', title:'Sentiment Analysis RNN',    desc:'Bidirectional RNN on 50,000 IMDB reviews.',             tags:['RNN','IMDB','NLP'] },
+  { num:7,  icon:'🖼️', title:'Image Captioning',          desc:'VGG16 + LSTM encoder-decoder generates captions.',      tags:['VGG16','LSTM','Encoder'] },
+  { num:8,  icon:'🏷️', title:'POS Tagging',               desc:'Bi-LSTM tags every word with its part-of-speech.',      tags:['Bi-LSTM','NLP','Tagging'] },
+  { num:9,  icon:'✍️', title:'LSTM Next Word',            desc:'LSTM language model predicts the next N words.',        tags:['LSTM','Language','NLP'] },
+  { num:10, icon:'📱', title:'GRU SMS Spam Detector',     desc:'GRU detects spam messages with high precision.',        tags:['GRU','Spam','Classification'] },
+  { num:11, icon:'📄', title:'AI Resume Analyzer',        desc:'BERT predicts job category and extracts skills.',       tags:['BERT','NLP','Classification'] },
+  { num:12, icon:'🌐', title:'Eng → Hindi Translator',    desc:'Seq2Seq LSTM translates English to Hindi.',             tags:['Seq2Seq','LSTM','NMT'] },
+];
+
+const grid = document.getElementById('expGrid');
+EXPS.forEach(e => {
+  const a = document.createElement('a');
+  a.href = `/exp/${e.num}`;
+  a.className = 'exp-card';
+  a.innerHTML = `
+    <div class="exp-num">EXP ${e.num === 45 ? '4 & 5' : e.num}</div>
+    <div class="exp-icon">${e.icon}</div>
+    <h3>${e.title}</h3>
+    <p>${e.desc}</p>
+    <div class="exp-tags">${e.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>`;
+  grid.appendChild(a);
+});
+
+/* ── Scroll reveal ── */
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+/* ── Smooth scroll ── */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const t = document.querySelector(a.getAttribute('href'));
+    if (t) t.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+</script>
+
+</body>
+</html>
